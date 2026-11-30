@@ -4,17 +4,10 @@
 //  File: includes/layout.php
 //
 //  CARA PAKAI di setiap halaman PHP:
-//
-//  <?php
-//  require_once 'includes/config.php';
-//  requireLogin();
-//  $user = currentUser();
-//  $pageTitle  = 'Nama Halaman';
-//  $activeMenu = 'pegawai';
-//  require_once 'includes/layout.php';
-//  // ... konten halaman ...
-//  include 'includes/layout_close.php';
-//  ?>
+//    - require config.php, lalu panggil requireLogin()
+//    - set $pageTitle dan $activeMenu
+//    - require layout.php, isi konten halaman,
+//      lalu include layout_close.php di akhir
 //
 //  KEY $activeMenu:
 //  dashboard | pegawai | pegawai_satker | pengingat |
