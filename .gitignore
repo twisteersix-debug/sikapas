@@ -14,3 +14,7 @@ Thumbs.db
 
 # Environment file lokal
 .env
+
+# Kredensial database per-server (tidak ikut repo/ZIP).
+# Dibaca config.php kalau ada; contohnya di includes/config.local.example.php.
+includes/config.local.php

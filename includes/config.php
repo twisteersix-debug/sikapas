@@ -3,11 +3,20 @@
 //  SIPATEN — Konfigurasi Database & Session v2.0
 // ============================================================
 
-define('DB_HOST',    getenv('MYSQLHOST')     ?: 'mysql.railway.internal');
-define('DB_PORT',    getenv('MYSQLPORT')     ?: '3306');
-define('DB_NAME',    getenv('MYSQLDATABASE') ?: 'railway');
-define('DB_USER',    getenv('MYSQLUSER')     ?: 'root');
-define('DB_PASS',    getenv('MYSQLPASSWORD') ?: '');
+// Kredensial khusus server ini (mis. InfinityFree) dibaca dari
+// includes/config.local.php kalau file itu ada. File tersebut
+// TIDAK ikut repo/ZIP (lihat .gitignore + config.local.example.php),
+// jadi tidak tertimpa saat update lewat ZIP. Kalau tidak ada,
+// dipakai environment variable (Railway) atau nilai default di bawah.
+if (file_exists(__DIR__ . '/config.local.php')) {
+    require __DIR__ . '/config.local.php';
+}
+
+if (!defined('DB_HOST')) define('DB_HOST', getenv('MYSQLHOST')     ?: 'mysql.railway.internal');
+if (!defined('DB_PORT')) define('DB_PORT', getenv('MYSQLPORT')     ?: '3306');
+if (!defined('DB_NAME')) define('DB_NAME', getenv('MYSQLDATABASE') ?: 'railway');
+if (!defined('DB_USER')) define('DB_USER', getenv('MYSQLUSER')     ?: 'root');
+if (!defined('DB_PASS')) define('DB_PASS', getenv('MYSQLPASSWORD') ?: '');
 define('DB_CHARSET', 'utf8mb4');
 define('APP_NAME',   'SIKAPAS.RIAU');
 define('APP_VERSION','2.1');
