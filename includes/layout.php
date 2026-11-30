@@ -363,7 +363,7 @@ textarea.form-control{resize:vertical;min-height:80px}
 
   <div class="sb-section">Menu Utama</div>
 
-  <a href="dashboard.php" class="nav-item <?= menuActive('dashboard') ?>">
+  <a href="index.php" class="nav-item <?= menuActive('dashboard') ?>">
     <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
     Dashboard
   </a>

@@ -2,6 +2,9 @@
 uploads/dokumen/*
 !uploads/dokumen/.gitkeep
 
+uploads/foto/*
+!uploads/foto/.gitkeep
+
 # Log files
 *.log
 

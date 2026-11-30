@@ -1,0 +1,6 @@
+.git
+.gitignore
+uploads/dokumen/*
+uploads/foto/*
+*.log
+.DS_Store

@@ -1,11 +1,12 @@
 <?php
 require_once 'includes/config.php';
 requireLogin();
-if (!isAdmin()) { header('Location: dashboard.php'); exit; }
+if (!isAdmin()) { header('Location: index.php'); exit; }
  $user = currentUser();
  $db   = getDB();
  $satkerList = $db->query("SELECT id,nama FROM satker ORDER BY nama")->fetchAll();
  $error=''; $success='';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { validateCsrf(); }
  $act = $_POST['act']??'';
 
 if ($act==='tambah') {
@@ -93,9 +94,10 @@ if ($act==='reset_pass') {
     $cek = $db->prepare("SELECT id FROM users WHERE id=?");
     $cek->execute([$id]);
     if ($cek->fetch()) {
+        $passBaru = bin2hex(random_bytes(6)); // 12 karakter, sekali pakai
         $db->prepare("UPDATE users SET password=? WHERE id=?")
-           ->execute([password_hash('sikapas123', PASSWORD_BCRYPT), $id]);
-        $success = 'Password direset ke: sikapas123';
+           ->execute([password_hash($passBaru, PASSWORD_BCRYPT), $id]);
+        $success = 'Password direset ke: ' . $passBaru . ' - sampaikan ke user dan minta segera diganti di Profil.';
     } else {
         $error = 'User tidak ditemukan.';
     }
@@ -150,11 +152,11 @@ include 'includes/layout.php';
           <td style="white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn btn-sm btn-outline" onclick='openEditUser(<?= htmlspecialchars(json_encode($u), ENT_QUOTES, 'UTF-8') ?>)'>Edit</button>
             <?php if($u['id']!=$_SESSION['user_id']): ?>
-            <form method="POST" style="display:inline" onsubmit="return confirm('Reset password user ini?')">
+            <form method="POST" style="display:inline" onsubmit="return confirm('Reset password user ini?')"><?= csrf_field() ?>
               <input type="hidden" name="act" value="reset_pass"><input type="hidden" name="id" value="<?= $u['id'] ?>">
               <button type="submit" class="btn btn-sm btn-warning">Reset Pass</button>
             </form>
-            <form method="POST" style="display:inline" onsubmit="return confirm('Hapus user ini?')">
+            <form method="POST" style="display:inline" onsubmit="return confirm('Hapus user ini?')"><?= csrf_field() ?>
               <input type="hidden" name="act" value="hapus"><input type="hidden" name="id" value="<?= $u['id'] ?>">
               <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
             </form>
@@ -171,7 +173,7 @@ include 'includes/layout.php';
 <div class="modal-overlay" id="modal-tambah" onclick="closeModalOutside(event,'modal-tambah')">
   <div class="modal">
     <div class="modal-head"><span class="modal-title">Tambah User</span><button class="modal-close" onclick="closeModal('modal-tambah')">&times;</button></div>
-    <form method="POST"><div class="modal-body">
+    <form method="POST"><?= csrf_field() ?><div class="modal-body">
       <input type="hidden" name="act" value="tambah">
       <div class="form-grid">
         <div class="form-group"><label class="form-label">Nama Lengkap *</label><input type="text" name="nama" class="form-control" required></div>
@@ -192,7 +194,7 @@ include 'includes/layout.php';
 <div class="modal-overlay" id="modal-edit" onclick="closeModalOutside(event,'modal-edit')">
   <div class="modal">
     <div class="modal-head"><span class="modal-title">Edit User</span><button class="modal-close" onclick="closeModal('modal-edit')">&times;</button></div>
-    <form method="POST"><div class="modal-body">
+    <form method="POST"><?= csrf_field() ?><div class="modal-body">
       <input type="hidden" name="act" value="edit">
       <input type="hidden" name="id" id="eu-id">
       <div class="form-grid">

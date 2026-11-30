@@ -21,20 +21,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_FILES)) {
 $db  = getDB();
 $uid = $_SESSION['user_id'];
 
-// ── Helper: ambil satker_id user yang login (null = akses semua / admin) ──
+// Aksi tulis (save/delete/upload) wajib datang dari fetch JS aplikasi
+// (header X-Requested-With). Form/ <img> lintas situs tidak bisa
+// memasang header itu, jadi ini menutup CSRF GET/POST sederhana.
+// Semua fetch di aplikasi sudah mengirim header tersebut.
+$writeActions = ['save', 'delete', 'upload', 'upload_foto'];
+if (in_array($action, $writeActions, true) && !isAjax()) {
+    http_response_code(403);
+    echo json_encode(['success'=>false,'message'=>'Akses ditolak.']);
+    exit;
+}
+
+// ── Helper: ambil satker_id user yang login ──────────────────────────
+// null  = admin, akses semua.
+// >= 0  = satker user tersebut.
+// -1    = non-admin TANPA satker. Dulu kode mengembalikan null di sini,
+//         sehingga operator/viewer tanpa satker DIANGGAP ADMIN dan
+//         bisa melihat/mengubah semua satker. Sekarang -1 = tidak ada akses.
 function getUserSatkerId(): ?int {
     global $db, $uid;
     if (isAdmin()) return null; // admin = akses semua
     $stmt = $db->prepare("SELECT satker_id FROM users WHERE id=?");
     $stmt->execute([$uid]);
     $row = $stmt->fetch();
-    return $row && $row['satker_id'] ? (int)$row['satker_id'] : null;
+    return $row && $row['satker_id'] ? (int)$row['satker_id'] : -1;
 }
 
 // ── Helper: tambahkan klausa filter satker ke query ──
 function satkerClause(string $tableAlias = 'p'): string {
     $sid = getUserSatkerId();
     if ($sid === null) return ''; // admin: tidak dibatasi
+    if ($sid === -1) return ' AND 1=0'; // tanpa satker: tidak ada data
     return " AND {$tableAlias}.satker_id = " . (int)$sid;
 }
 
@@ -43,9 +60,24 @@ function canAccessPegawai(int $pegawaiId): bool {
     global $db;
     $sid = getUserSatkerId();
     if ($sid === null) return true; // admin
+    if ($sid === -1) return false;  // tanpa satker: tidak ada akses
     $stmt = $db->prepare("SELECT id FROM pegawai WHERE id=? AND satker_id=?");
     $stmt->execute([$pegawaiId, $sid]);
     return (bool)$stmt->fetch();
+}
+
+// ── Helper: cek apakah user boleh akses satu baris data (KGB,
+// tunjangan, SLKS, pengingat, dokumen) milik pegawai tertentu ──
+function canAccessRecord(string $table, int $id): bool {
+    global $db;
+    if (isAdmin()) return true;
+    // Nama tabel hanya dari daftar ini — jangan pernah dari input user.
+    if (!in_array($table, ['kenaikan_gaji','tunjangan','slks','pengingat','dokumen_pegawai'], true)) return false;
+    $stmt = $db->prepare("SELECT pegawai_id FROM $table WHERE id=?");
+    $stmt->execute([$id]);
+    $row = $stmt->fetch();
+    if (!$row) return false;
+    return canAccessPegawai((int)$row['pegawai_id']);
 }
 
 // ══════════════════════════════════════════════════════
@@ -343,6 +375,7 @@ if ($module === 'pengingat') {
 
     if ($action === 'delete') {
         if (!canEdit()) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
+        if (!canAccessRecord('pengingat', (int)$_GET['id'])) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
         $db->prepare("DELETE FROM pengingat WHERE id=?")->execute([$_GET['id']]);
         echo json_encode(['success'=>true,'message'=>'Pengingat berhasil dihapus']);
         exit;
@@ -402,6 +435,9 @@ if ($module === 'kgb') {
         if (!$p) { echo json_encode(['success'=>false,'message'=>'NIP tidak ditemukan atau bukan satker Anda']); exit; }
 
         if ($id) {
+            // Update wajib milik satker sendiri — dulu UPDATE jalan tanpa
+            // cek ini, jadi operator bisa menimpa KGB satker lain via id.
+            if (!canAccessRecord('kenaikan_gaji', (int)$id)) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
             $stmt = $db->prepare("UPDATE kenaikan_gaji SET gol_lama=?,gol_baru=?,tmt=?,no_sk=? WHERE id=?");
             $stmt->execute([$gol_l,$gol_b,$tmt,$no_sk,$id]);
         } else {
@@ -415,6 +451,7 @@ if ($module === 'kgb') {
 
     if ($action === 'delete') {
         if (!canEdit()) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
+        if (!canAccessRecord('kenaikan_gaji', (int)$_GET['id'])) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
         $db->prepare("DELETE FROM kenaikan_gaji WHERE id=?")->execute([$_GET['id']]);
         echo json_encode(['success'=>true,'message'=>'KGB berhasil dihapus']);
         exit;
@@ -450,6 +487,7 @@ if ($module === 'tunjangan') {
         if (!$p) { echo json_encode(['success'=>false,'message'=>'NIP tidak ditemukan atau bukan satker Anda']); exit; }
 
         if ($id) {
+            if (!canAccessRecord('tunjangan', (int)$id)) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
             $stmt = $db->prepare("UPDATE tunjangan SET jenis_tunjangan=?,nominal=?,periode=?,status=? WHERE id=?");
             $stmt->execute([$jenis,$nominal,$periode,$status,$id]);
         } else {
@@ -463,6 +501,7 @@ if ($module === 'tunjangan') {
 
     if ($action === 'delete') {
         if (!canEdit()) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
+        if (!canAccessRecord('tunjangan', (int)$_GET['id'])) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
         $db->prepare("DELETE FROM tunjangan WHERE id=?")->execute([$_GET['id']]);
         echo json_encode(['success'=>true,'message'=>'Tunjangan berhasil dihapus']);
         exit;
@@ -499,6 +538,7 @@ if ($module === 'slks') {
         if (!$p) { echo json_encode(['success'=>false,'message'=>'NIP tidak ditemukan atau bukan satker Anda']); exit; }
 
         if ($id) {
+            if (!canAccessRecord('slks', (int)$id)) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
             $stmt = $db->prepare("UPDATE slks SET periode=?,nilai_skp=?,perilaku=?,total=?,keterangan=? WHERE id=?");
             $stmt->execute([$periode,$skp,$perilaku,$total,$ket,$id]);
         } else {
@@ -512,6 +552,7 @@ if ($module === 'slks') {
 
     if ($action === 'delete') {
         if (!canEdit()) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
+        if (!canAccessRecord('slks', (int)$_GET['id'])) { echo json_encode(['success'=>false,'message'=>'Akses ditolak']); exit; }
         $db->prepare("DELETE FROM slks WHERE id=?")->execute([$_GET['id']]);
         echo json_encode(['success'=>true,'message'=>'SLKS berhasil dihapus']);
         exit;

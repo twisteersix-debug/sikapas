@@ -279,7 +279,7 @@ function renderProfil(p) {
   const statusCls = p.status === 'Aktif' ? 'aktif' : p.status === 'Pensiun' ? 'pensiun' : '';
   const fotoSrc   = p.foto ? p.foto : null;
   const avatarEl  = fotoSrc
-    ? `<img src="${fotoSrc}" class="hero-avatar" alt="${p.nama}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.35)">`
+    ? `<img src="download.php?type=foto&id=${p.id}" class="hero-avatar" alt="${p.nama}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.35)">`
     : `<div class="hero-avatar" style="font-size:32px;font-weight:700">${inisial(p.nama)}</div>`;
 
   const editBtn = IS_ADMIN ? `

@@ -9,8 +9,8 @@ define('DB_NAME',    getenv('MYSQLDATABASE') ?: 'railway');
 define('DB_USER',    getenv('MYSQLUSER')     ?: 'root');
 define('DB_PASS',    getenv('MYSQLPASSWORD') ?: '');
 define('DB_CHARSET', 'utf8mb4');
-define('APP_NAME',   'SIPATEN');
-define('APP_VERSION','2.0');
+define('APP_NAME',   'SIKAPAS.RIAU');
+define('APP_VERSION','2.1');
 define('UPLOAD_DIR', __DIR__ . '/../uploads/dokumen/');
 define('UPLOAD_MAX_MB', 10);
 define('SESSION_LIFETIME', 3600 * 8);
@@ -42,8 +42,11 @@ function getDB(): PDO {
         try {
             $pdo = new PDO($dsn, $user, $pass, $opts);
         } catch (PDOException $e) {
+            // Jangan bocorkan detail error DB (host/user/pesan driver)
+            // ke browser — itu info buat penyerang. Detailnya ke log.
+            error_log('SIKAPAS DB error: ' . $e->getMessage());
             http_response_code(500);
-            die(json_encode(['success'=>false,'message'=>'DB error: '.$e->getMessage()]));
+            die(json_encode(['success'=>false,'message'=>'Gagal terhubung ke database. Periksa konfigurasi.']));
         }
     }
     return $pdo;
@@ -111,6 +114,30 @@ function jsonResponse(bool $ok, string $msg, array $data=[]): void {
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode(array_merge(['success'=>$ok,'message'=>$msg], $data));
     exit;
+}
+
+
+// ── CSRF: token per sesi, dipakai semua form POST & aksi tulis ──
+// Token dicek dengan hash_equals (timing-safe). Form biasa pakai
+// csrf_field(), API fetch pakai header X-Requested-With (dicek
+// di api/index.php) karena JSON tidak membawa form field.
+function csrf_token(): string {
+    startSession();
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+function csrf_field(): string {
+    return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
+}
+function validateCsrf(): void {
+    startSession();
+    $sent = $_POST['csrf_token'] ?? '';
+    if (!is_string($sent) || $sent === '' || !hash_equals($_SESSION['csrf_token'] ?? '', $sent)) {
+        http_response_code(403);
+        die('Akses ditolak: token keamanan tidak valid. Muat ulang halaman dan coba lagi.');
+    }
 }
 
 function sanitize(string $v): string { return htmlspecialchars(trim($v), ENT_QUOTES, 'UTF-8'); }

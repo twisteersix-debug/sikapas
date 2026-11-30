@@ -26,6 +26,7 @@ $pegawaiList = [];
 if (isAdmin()) {
     $pegawaiList = $db->query("SELECT id, nip, nama FROM pegawai ORDER BY nama")->fetchAll();
 }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { validateCsrf(); }
 
 $act = $_POST['act'] ?? '';
 
@@ -211,7 +212,7 @@ $roleBg   = ['admin'=>'#1a2e5a','operator'=>'#1a7a38','viewer'=>'#8a5500','pegaw
     <!-- Form update kontak -->
     <div style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--gray-200)">
       <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:1rem">✏️ Update Data Kontak & Alamat</div>
-      <form method="POST">
+      <form method="POST"><?= csrf_field() ?>
         <input type="hidden" name="act" value="update_pegawai">
         <div class="form-grid">
           <div class="form-group">
@@ -253,7 +254,7 @@ $roleBg   = ['admin'=>'#1a2e5a','operator'=>'#1a7a38','viewer'=>'#8a5500','pegaw
   <!-- Link ke pegawai (admin only) -->
   <div class="card">
     <div class="card-title">🔗 Hubungkan ke Data Pegawai <small style="font-size:11px;color:var(--gray-400);font-weight:400">(Admin Only)</small></div>
-    <form method="POST">
+    <form method="POST"><?= csrf_field() ?>
       <input type="hidden" name="act" value="link_pegawai">
       <div class="form-group">
         <label>Pilih Pegawai</label>
@@ -276,7 +277,7 @@ $roleBg   = ['admin'=>'#1a2e5a','operator'=>'#1a7a38','viewer'=>'#8a5500','pegaw
   <!-- Edit Profil Akun -->
   <div class="card">
     <div class="card-title">✏️ Edit Profil Akun</div>
-    <form method="POST">
+    <form method="POST"><?= csrf_field() ?>
       <input type="hidden" name="act" value="update_profil">
       <div class="form-grid">
         <div class="form-group">
@@ -297,7 +298,7 @@ $roleBg   = ['admin'=>'#1a2e5a','operator'=>'#1a7a38','viewer'=>'#8a5500','pegaw
   <!-- Ganti Password -->
   <div class="card">
     <div class="card-title">🔒 Ganti Password</div>
-    <form method="POST">
+    <form method="POST"><?= csrf_field() ?>
       <input type="hidden" name="act" value="ganti_password">
       <div class="form-group">
         <label>Password Lama</label>

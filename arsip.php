@@ -306,7 +306,7 @@ async function loadArsip() {
           </div>
         </div>
         <div class="file-actions">
-          <a class="btn-dl" href="${f.path_file}" download="${f.nama_file}">⬇ Unduh</a>
+          <a class="btn-dl" href="download.php?type=arsip&id=${f.id}">⬇ Unduh</a>
           ${canEdit ? `<button class="btn-del" onclick="hapusFile(${f.id},'${f.nama_file.replace(/'/g,"\\'")}')">🗑</button>` : ''}
         </div>
       </div>`;

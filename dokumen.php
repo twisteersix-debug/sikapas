@@ -252,7 +252,7 @@ async function loadDokumen() {
           ${d.keterangan ? `<div class="doc-meta" style="color:var(--navy)">${d.keterangan}</div>` : ''}
         </div>
         <div class="doc-actions">
-          <a class="btn-dl" href="${d.path_file}" download="${d.nama_file}">⬇ Unduh</a>
+          <a class="btn-dl" href="download.php?type=dokumen&id=${d.id}">⬇ Unduh</a>
           ${<?= canEdit() ? 'true' : 'false' ?> ? `<button class="btn btn-danger" onclick="hapusDokumen(${d.id})">🗑</button>` : ''}
         </div>
       </div>`;

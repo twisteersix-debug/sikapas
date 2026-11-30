@@ -12,12 +12,14 @@ $db   = getDB();
 
 $error   = '';
 $success = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { validateCsrf(); }
 $act     = $_POST['act'] ?? '';
 
-// ── Auto-tambah kolom jika belum ada ────────────────────────
-$cols = $db->query("SHOW COLUMNS FROM satker")->fetchAll(PDO::FETCH_COLUMN);
-if (!in_array('kode',   $cols)) $db->exec("ALTER TABLE satker ADD COLUMN kode VARCHAR(30) NULL");
-if (!in_array('alamat', $cols)) $db->exec("ALTER TABLE satker ADD COLUMN alamat VARCHAR(255) NULL");
+// Kolom kode/alamat sudah ada di database.sql v2.0. Database lama
+// dimigrasi sekali lewat migrations/001-v2-schema.sql - JANGAN
+// ALTER TABLE di setiap page load (balapan antar request, butuh
+// hak ALTER untuk semua user aplikasi, dan menyembunyikan
+// ketidaksesuaian skema).
 
 // ── Handle POST ─────────────────────────────────────────────
 if ($act === 'tambah') {
@@ -280,7 +282,7 @@ tr:hover td{background:var(--gray-50)}
   </div>
 
   <div class="sb-section">Menu Utama</div>
-  <a href="dashboard.php" class="nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+  <a href="index.php" class="nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
 
   <div class="nav-item" onclick="toggleSub('sub-pegawai',this)">
     <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -439,7 +441,7 @@ tr:hover td{background:var(--gray-50)}
                         onclick='openEdit(<?= htmlspecialchars(json_encode($s), ENT_QUOTES) ?>)'>Edit</button>
                 <?php if ((int)$s['jml_pegawai'] === 0): ?>
                 <form method="POST" style="display:inline"
-                      onsubmit="return confirm('Hapus satker ini?')">
+                      onsubmit="return confirm('Hapus satker ini?')"><?= csrf_field() ?>
                   <input type="hidden" name="act" value="hapus">
                   <input type="hidden" name="id"  value="<?= $s['id'] ?>">
                   <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
@@ -471,7 +473,7 @@ tr:hover td{background:var(--gray-50)}
       <span class="modal-title">➕ Tambah Satker Baru</span>
       <button class="modal-close" onclick="closeModal('modal-tambah')">✕</button>
     </div>
-    <form method="POST">
+    <form method="POST"><?= csrf_field() ?>
       <div class="modal-body">
         <input type="hidden" name="act" value="tambah">
         <div class="form-group">
@@ -502,7 +504,7 @@ tr:hover td{background:var(--gray-50)}
       <span class="modal-title">✏️ Edit Satker</span>
       <button class="modal-close" onclick="closeModal('modal-edit')">✕</button>
     </div>
-    <form method="POST">
+    <form method="POST"><?= csrf_field() ?>
       <div class="modal-body">
         <input type="hidden" name="act" value="edit">
         <input type="hidden" name="id"  id="e-id">
