@@ -16,13 +16,16 @@ function getUserSatkerId(): ?int {
     $s = $db->prepare("SELECT satker_id FROM users WHERE id=?");
     $s->execute([$uid]);
     $r = $s->fetch();
-    return ($r && $r['satker_id']) ? (int)$r['satker_id'] : null;
+    // Tanpa satker = -1 (tidak ada akses), bukan null (= admin).
+    return ($r && $r['satker_id']) ? (int)$r['satker_id'] : -1;
 }
 
 $sid = getUserSatkerId();
 
 // Ambil semua satker beserta jumlah pegawai
-if ($sid !== null) {
+if ($sid === -1) {
+    $satkers = []; // non-admin tanpa satker: tidak ada data
+} elseif ($sid !== null) {
     // Non-admin: hanya satker miliknya
     $satkers = $db->prepare("
         SELECT s.id, s.nama,
@@ -48,7 +51,7 @@ if ($sid !== null) {
         ORDER BY s.nama
     ");
 }
-$satkers = $satkers->fetchAll();
+$satkers = is_array($satkers) ? $satkers : $satkers->fetchAll();
 
 // Total keseluruhan
 $grandTotal  = array_sum(array_column($satkers, 'total'));

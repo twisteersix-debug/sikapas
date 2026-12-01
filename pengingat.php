@@ -9,15 +9,16 @@ $db->query("INSERT IGNORE INTO pengingat (pegawai_id,tgl_pensiun,catatan) SELECT
 $db->query("UPDATE pengingat pg JOIN pegawai p ON p.id=pg.pegawai_id SET pg.tgl_pensiun=DATE_ADD(p.tanggal_lahir,INTERVAL 58 YEAR) WHERE p.tanggal_lahir IS NOT NULL");
 
 // Satker filter
-$sid = null;
+$sid = null; // null = admin
 if (!isAdmin()) {
     $s=$db->prepare("SELECT satker_id FROM users WHERE id=?"); $s->execute([$_SESSION['user_id']]); $r=$s->fetch();
-    $sid = $r['satker_id'] ?? null;
+    // Tanpa satker = -1 (tidak ada akses), bukan null (= semua satker).
+    $sid = ($r && $r['satker_id']) ? (int)$r['satker_id'] : -1;
 }
 
 $q      = $_GET['q'] ?? '';
 $filter = $_GET['filter'] ?? ''; // soon, year, all
-$satKl  = $sid ? " AND p.satker_id=$sid" : '';
+$satKl  = ($sid === null) ? '' : (($sid === -1) ? ' AND 1=0' : " AND p.satker_id=$sid");
 
 $sql = "SELECT pg.*, p.nama, p.nip, p.jabatan, p.tanggal_lahir, s.nama AS satker,
                DATEDIFF(pg.tgl_pensiun,NOW()) AS sisa_hari,

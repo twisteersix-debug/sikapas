@@ -12,12 +12,14 @@ $db   = getDB();
 
 $error   = '';
 $success = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { validateCsrf(); }
 $act     = $_POST['act'] ?? '';
 
-// ── Auto-tambah kolom jika belum ada ────────────────────────
-$cols = $db->query("SHOW COLUMNS FROM satker")->fetchAll(PDO::FETCH_COLUMN);
-if (!in_array('kode',   $cols)) $db->exec("ALTER TABLE satker ADD COLUMN kode VARCHAR(30) NULL");
-if (!in_array('alamat', $cols)) $db->exec("ALTER TABLE satker ADD COLUMN alamat VARCHAR(255) NULL");
+// Kolom kode/alamat sudah ada di database.sql v2.0. Database lama
+// dimigrasi sekali lewat migrations/001-v2-schema.sql - JANGAN
+// ALTER TABLE di setiap page load (balapan antar request, butuh
+// hak ALTER untuk semua user aplikasi, dan menyembunyikan
+// ketidaksesuaian skema).
 
 // ── Handle POST ─────────────────────────────────────────────
 if ($act === 'tambah') {
@@ -280,7 +282,7 @@ tr:hover td{background:var(--gray-50)}
   </div>
 
   <div class="sb-section">Menu Utama</div>
-  <a href="dashboard.php" class="nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+  <a href="index.php" class="nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
 
   <div class="nav-item" onclick="toggleSub('sub-pegawai',this)">
     <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -288,7 +290,7 @@ tr:hover td{background:var(--gray-50)}
   </div>
   <div class="nav-sub" id="sub-pegawai">
     <a href="pegawai_satker.php" class="nav-sub-item">Data per Satker</a>
-    <a href="index.php" class="nav-sub-item">Semua Pegawai</a>
+    <a href="pegawai.php" class="nav-sub-item">Semua Pegawai</a>
     <a href="pengingat.php" class="nav-sub-item">Pengingat Pensiun</a>
   </div>
 
@@ -310,9 +312,9 @@ tr:hover td{background:var(--gray-50)}
     Laporan<svg class="nav-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="nav-sub" id="sub-lap">
-    <a href="index.php" class="nav-sub-item">Kenaikan Gaji Berkala</a>
-    <a href="index.php" class="nav-sub-item">SLKS / SKP</a>
-    <a href="index.php" class="nav-sub-item">Tunjangan</a>
+    <a href="kgb.php" class="nav-sub-item">Kenaikan Gaji Berkala</a>
+    <a href="slks.php" class="nav-sub-item">SLKS / SKP</a>
+    <a href="tunjangan.php" class="nav-sub-item">Tunjangan</a>
   </div>
 
   <?php if (isAdmin()): ?>
@@ -322,8 +324,6 @@ tr:hover td{background:var(--gray-50)}
   <?php endif; ?>
 
   <div class="sb-section">Informasi</div>
-  <a href="#" class="nav-item"><svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Pengumuman<span class="nav-badge">2</span></a>
-  <a href="#" class="nav-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Kalender Kegiatan</a>
   <a href="profile.php" class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profil Saya</a>
 
   <div class="sb-footer">
@@ -439,7 +439,7 @@ tr:hover td{background:var(--gray-50)}
                         onclick='openEdit(<?= htmlspecialchars(json_encode($s), ENT_QUOTES) ?>)'>Edit</button>
                 <?php if ((int)$s['jml_pegawai'] === 0): ?>
                 <form method="POST" style="display:inline"
-                      onsubmit="return confirm('Hapus satker ini?')">
+                      onsubmit="return confirm('Hapus satker ini?')"><?= csrf_field() ?>
                   <input type="hidden" name="act" value="hapus">
                   <input type="hidden" name="id"  value="<?= $s['id'] ?>">
                   <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
@@ -471,7 +471,7 @@ tr:hover td{background:var(--gray-50)}
       <span class="modal-title">➕ Tambah Satker Baru</span>
       <button class="modal-close" onclick="closeModal('modal-tambah')">✕</button>
     </div>
-    <form method="POST">
+    <form method="POST"><?= csrf_field() ?>
       <div class="modal-body">
         <input type="hidden" name="act" value="tambah">
         <div class="form-group">
@@ -502,7 +502,7 @@ tr:hover td{background:var(--gray-50)}
       <span class="modal-title">✏️ Edit Satker</span>
       <button class="modal-close" onclick="closeModal('modal-edit')">✕</button>
     </div>
-    <form method="POST">
+    <form method="POST"><?= csrf_field() ?>
       <div class="modal-body">
         <input type="hidden" name="act" value="edit">
         <input type="hidden" name="id"  id="e-id">

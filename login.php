@@ -13,6 +13,7 @@ if (!empty($_SESSION['user_id'])) {
  $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    validateCsrf();
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
@@ -322,7 +323,7 @@ body {
         <?php endif; ?>
 
         <!-- Form -->
-        <form method="POST" autocomplete="off">
+        <form method="POST" autocomplete="off"><?= csrf_field() ?>
             <div class="form-group">
                 <label class="form-label" for="username">Username</label>
                 <div class="input-wrap">

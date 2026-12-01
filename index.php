@@ -1,7 +1,7 @@
 <?php
 // ============================================================
 //  SIKAPAS.RIAU — Dashboard Utama
-//  File: dashboard.php  (ganti nama index.php lama atau jadikan index baru)
+//  File: index.php (dashboard — dulu bernama dashboard.php)
 // ============================================================
 require_once 'includes/config.php';
 requireLogin();
@@ -9,12 +9,30 @@ $user = currentUser();
 $db   = getDB();
 
 // ── Data ringkasan ───────────────────────────────────────
-$totalPegawai = $db->query("SELECT COUNT(*) FROM pegawai")->fetchColumn();
-$totalSatker  = $db->query("SELECT COUNT(*) FROM satker")->fetchColumn();
-$totalArsip   = $db->query("SELECT COUNT(*) FROM arsip")->fetchColumn();
-$totalKGB     = $db->query("SELECT COUNT(*) FROM kenaikan_gaji")->fetchColumn();
+// Dulu halaman ini menampilkan SEMUA satker ke SEMUA role
+// (total pegawai, log aktivitas semua user, pengingat pensiun
+// semua satker) — padahal API-nya sudah memfilter per satker.
+// Sekarang dashboard ikut aturan yang sama: non-admin hanya
+// melihat satkernya sendiri; non-admin tanpa satker = tidak ada data.
+$userSatkerId = null; // null = admin
+$userSatker = '';
+if (!isAdmin()) {
+    $s = $db->prepare("SELECT u.satker_id, s.nama FROM users u LEFT JOIN satker s ON s.id=u.satker_id WHERE u.id=?");
+    $s->execute([$_SESSION['user_id']]);
+    $r = $s->fetch();
+    $userSatkerId = ($r && $r['satker_id']) ? (int)$r['satker_id'] : -1;
+    $userSatker = $r['nama'] ?? '';
+}
+$satFilter = ($userSatkerId === null) ? '' : ' AND p.satker_id = ' . (int)$userSatkerId;
+$pegFilter = ($userSatkerId === null) ? '' : ' WHERE satker_id = ' . (int)$userSatkerId;
+$noData    = ($userSatkerId === -1); // non-admin tanpa satker
 
-// Distribusi golongan
+$totalPegawai = $noData ? 0 : (int)$db->query("SELECT COUNT(*) FROM pegawai p WHERE 1=1" . str_replace(' AND p.', ' AND ', $satFilter))->fetchColumn();
+$totalSatker  = ($userSatkerId === null) ? (int)$db->query("SELECT COUNT(*) FROM satker")->fetchColumn() : ($noData ? 0 : 1);
+$totalArsip   = (int)$db->query("SELECT COUNT(*) FROM arsip")->fetchColumn(); // arsip bersifat global
+$totalKGB     = $noData ? 0 : (int)$db->query("SELECT COUNT(*) FROM kenaikan_gaji k JOIN pegawai p ON p.id=k.pegawai_id WHERE 1=1" . $satFilter)->fetchColumn();
+
+// Distribusi golongan (satker sendiri saja)
 $golRows = $db->query("
     SELECT
         CASE
@@ -25,7 +43,8 @@ $golRows = $db->query("
             ELSE 'Lainnya'
         END AS gol_group,
         COUNT(*) AS jml
-    FROM pegawai
+    FROM pegawai p
+    WHERE 1=1$satFilter
     GROUP BY gol_group
     ORDER BY gol_group
 ")->fetchAll();
@@ -33,24 +52,35 @@ $golData = ['Gol I'=>0,'Gol II'=>0,'Gol III'=>0,'Gol IV'=>0];
 foreach ($golRows as $r) { if (isset($golData[$r['gol_group']])) $golData[$r['gol_group']] = (int)$r['jml']; }
 
 // Distribusi status
-$aktif   = $db->query("SELECT COUNT(*) FROM pegawai WHERE status='Aktif'")->fetchColumn();
-$pensiun = $db->query("SELECT COUNT(*) FROM pegawai WHERE status='Pensiun'")->fetchColumn();
-$proses  = $db->query("SELECT COUNT(*) FROM pegawai WHERE status='Dalam Proses'")->fetchColumn();
+$aktif   = $noData ? 0 : (int)$db->query("SELECT COUNT(*) FROM pegawai WHERE status='Aktif'" . str_replace(' WHERE satker_id', ' AND satker_id', $pegFilter))->fetchColumn();
+$pensiun = $noData ? 0 : (int)$db->query("SELECT COUNT(*) FROM pegawai WHERE status='Pensiun'" . str_replace(' WHERE satker_id', ' AND satker_id', $pegFilter))->fetchColumn();
+$proses  = $noData ? 0 : (int)$db->query("SELECT COUNT(*) FROM pegawai WHERE status='Dalam Proses'" . str_replace(' WHERE satker_id', ' AND satker_id', $pegFilter))->fetchColumn();
 
-// Pegawai per satker (top 6)
+// Pegawai per satker (top 6; non-admin: hanya satkernya)
 $satkerData = $db->query("
     SELECT s.nama, COUNT(p.id) AS jml
     FROM satker s LEFT JOIN pegawai p ON p.satker_id=s.id
+    WHERE 1=1" . ($userSatkerId === null ? '' : ' AND s.id = ' . (int)$userSatkerId) . "
     GROUP BY s.id ORDER BY jml DESC LIMIT 6
 ")->fetchAll();
 
-// Aktivitas terakhir
-$logRows = $db->query("
-    SELECT aksi, modul, detail, user_nama, created_at
-    FROM activity_log ORDER BY created_at DESC LIMIT 8
-")->fetchAll();
+// Aktivitas terakhir — non-admin hanya aktivitasnya sendiri,
+// dulu semua user bisa membaca log semua user lain.
+if (isAdmin()) {
+    $logRows = $db->query("
+        SELECT aksi, modul, detail, user_nama, created_at
+        FROM activity_log ORDER BY created_at DESC LIMIT 8
+    ")->fetchAll();
+} else {
+    $lq = $db->prepare("
+        SELECT aksi, modul, detail, user_nama, created_at
+        FROM activity_log WHERE user_id=? ORDER BY created_at DESC LIMIT 8
+    ");
+    $lq->execute([$_SESSION['user_id']]);
+    $logRows = $lq->fetchAll();
+}
 
-// Pengingat pensiun terdekat
+// Pengingat pensiun terdekat (satker sendiri saja)
 $pensiunRows = $db->query("
     SELECT p.nama, p.nip, p.jabatan, pg.tgl_pensiun,
            DATEDIFF(pg.tgl_pensiun, NOW()) AS sisa_hari,
@@ -58,24 +88,16 @@ $pensiunRows = $db->query("
     FROM pengingat pg
     JOIN pegawai p ON p.id=pg.pegawai_id
     LEFT JOIN satker s ON s.id=p.satker_id
-    WHERE pg.tgl_pensiun >= NOW()
+    WHERE pg.tgl_pensiun >= NOW()$satFilter
     ORDER BY pg.tgl_pensiun ASC LIMIT 5
 ")->fetchAll();
 
-// KGB bulan ini
-$kgbBulanIni = $db->query("
-    SELECT COUNT(*) FROM kenaikan_gaji
-    WHERE MONTH(tmt)=MONTH(NOW()) AND YEAR(tmt)=YEAR(NOW())
+// KGB bulan ini (satker sendiri saja)
+$kgbBulanIni = $noData ? 0 : (int)$db->query("
+    SELECT COUNT(*) FROM kenaikan_gaji k JOIN pegawai p ON p.id=k.pegawai_id
+    WHERE MONTH(k.tmt)=MONTH(NOW()) AND YEAR(k.tmt)=YEAR(NOW())$satFilter
 ")->fetchColumn();
 
-// Satker nama user
-$userSatker = '';
-if (!isAdmin()) {
-    $s = $db->prepare("SELECT s.nama FROM users u JOIN satker s ON s.id=u.satker_id WHERE u.id=?");
-    $s->execute([$_SESSION['user_id']]);
-    $r = $s->fetch();
-    $userSatker = $r['nama'] ?? '';
-}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -508,7 +530,7 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
 
   <div class="sb-section">Menu Utama</div>
 
-  <a href="dashboard.php" class="nav-item active">
+  <a href="index.php" class="nav-item active">
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
     Dashboard
   </a>
@@ -520,7 +542,7 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
   </div>
   <div class="nav-sub" id="sub-pegawai">
     <a href="pegawai_satker.php" class="nav-sub-item">Data per Satker</a>
-    <a href="index.php" class="nav-sub-item">Semua Pegawai</a>
+    <a href="pegawai.php" class="nav-sub-item">Semua Pegawai</a>
     <a href="pengingat.php" class="nav-sub-item">Pengingat Pensiun</a>
   </div>
 
@@ -545,9 +567,9 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
     <svg class="nav-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="nav-sub" id="sub-lap">
-    <a href="index.php" class="nav-sub-item">KGB</a>
-    <a href="index.php" class="nav-sub-item">SLKS / SKP</a>
-    <a href="index.php" class="nav-sub-item">Tunjangan</a>
+    <a href="kgb.php" class="nav-sub-item">Kenaikan Gaji Berkala</a>
+    <a href="slks.php" class="nav-sub-item">SLKS / SKP</a>
+    <a href="tunjangan.php" class="nav-sub-item">Tunjangan</a>
   </div>
 
   <?php if (isAdmin()): ?>
@@ -561,21 +583,6 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
     Log Aktivitas
   </a>
   <?php endif; ?>
-
-  <div class="sb-section">Informasi</div>
-  <a href="#" class="nav-item">
-    <svg viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg>
-    Pengumuman
-    <span class="badge-dot">2</span>
-  </a>
-  <a href="#" class="nav-item">
-    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-    Kalender Kegiatan
-  </a>
-  <a href="#" class="nav-item">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-    Bantuan
-  </a>
 
   <!-- Sidebar footer -->
   <div class="sb-footer">
@@ -795,7 +802,6 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
       <div class="card">
         <div class="card-head">
           <span class="card-title">Pengumuman Terbaru</span>
-          <a href="#" class="card-link">Lihat Semua</a>
         </div>
         <div class="notif-list">
           <div class="notif-item">
@@ -877,10 +883,11 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
         <?php
         // Hitung kelengkapan field
         $total = max(1, $totalPegawai);
-        $hasNip     = $db->query("SELECT COUNT(*) FROM pegawai WHERE nip IS NOT NULL AND nip!='' ")->fetchColumn();
-        $hasJabatan = $db->query("SELECT COUNT(*) FROM pegawai WHERE jabatan IS NOT NULL AND jabatan!='' ")->fetchColumn();
-        $hasKTP     = $db->query("SELECT COUNT(*) FROM pegawai WHERE no_ktp IS NOT NULL AND no_ktp!='' ")->fetchColumn();
-        $hasLahir   = $db->query("SELECT COUNT(*) FROM pegawai WHERE tanggal_lahir IS NOT NULL")->fetchColumn();
+        $kf = ($userSatkerId === null) ? '' : ' AND satker_id = ' . (int)$userSatkerId; // ikut filter satker
+        $hasNip     = $noData ? 0 : $db->query("SELECT COUNT(*) FROM pegawai WHERE nip IS NOT NULL AND nip!=''$kf")->fetchColumn();
+        $hasJabatan = $noData ? 0 : $db->query("SELECT COUNT(*) FROM pegawai WHERE jabatan IS NOT NULL AND jabatan!=''$kf")->fetchColumn();
+        $hasKTP     = $noData ? 0 : $db->query("SELECT COUNT(*) FROM pegawai WHERE no_ktp IS NOT NULL AND no_ktp!=''$kf")->fetchColumn();
+        $hasLahir   = $noData ? 0 : $db->query("SELECT COUNT(*) FROM pegawai WHERE tanggal_lahir IS NOT NULL$kf")->fetchColumn();
         $pNip     = round($hasNip/$total*100);
         $pJabatan = round($hasJabatan/$total*100);
         $pKTP     = round($hasKTP/$total*100);

@@ -4,17 +4,10 @@
 //  File: includes/layout.php
 //
 //  CARA PAKAI di setiap halaman PHP:
-//
-//  <?php
-//  require_once 'includes/config.php';
-//  requireLogin();
-//  $user = currentUser();
-//  $pageTitle  = 'Nama Halaman';
-//  $activeMenu = 'pegawai';
-//  require_once 'includes/layout.php';
-//  // ... konten halaman ...
-//  include 'includes/layout_close.php';
-//  ?>
+//    - require config.php, lalu panggil requireLogin()
+//    - set $pageTitle dan $activeMenu
+//    - require layout.php, isi konten halaman,
+//      lalu include layout_close.php di akhir
 //
 //  KEY $activeMenu:
 //  dashboard | pegawai | pegawai_satker | pengingat |
@@ -363,7 +356,7 @@ textarea.form-control{resize:vertical;min-height:80px}
 
   <div class="sb-section">Menu Utama</div>
 
-  <a href="dashboard.php" class="nav-item <?= menuActive('dashboard') ?>">
+  <a href="index.php" class="nav-item <?= menuActive('dashboard') ?>">
     <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
     Dashboard
   </a>
@@ -376,7 +369,7 @@ textarea.form-control{resize:vertical;min-height:80px}
   </div>
   <div class="nav-sub <?= subOpen(['pegawai','pegawai_satker','pengingat']) ?>" id="sub-pegawai">
     <a href="pegawai_satker.php" class="nav-sub-item <?= menuActive('pegawai_satker') ?>">Data per Satker</a>
-    <a href="index.php"          class="nav-sub-item <?= menuActive('pegawai') ?>">Semua Pegawai</a>
+    <a href="pegawai.php"        class="nav-sub-item <?= menuActive('pegawai') ?>">Semua Pegawai</a>
     <a href="pengingat.php"      class="nav-sub-item <?= menuActive('pengingat') ?>">Pengingat Pensiun</a>
   </div>
 
@@ -403,9 +396,9 @@ textarea.form-control{resize:vertical;min-height:80px}
     <svg class="nav-arrow <?= arrowRotated(['kgb','slks','tunjangan']) ?>" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
   <div class="nav-sub <?= subOpen(['kgb','slks','tunjangan']) ?>" id="sub-lap">
-    <a href="index.php" class="nav-sub-item <?= menuActive('kgb') ?>">Kenaikan Gaji Berkala</a>
-    <a href="index.php" class="nav-sub-item <?= menuActive('slks') ?>">SLKS / SKP</a>
-    <a href="index.php" class="nav-sub-item <?= menuActive('tunjangan') ?>">Tunjangan</a>
+    <a href="kgb.php" class="nav-sub-item <?= menuActive('kgb') ?>">Kenaikan Gaji Berkala</a>
+    <a href="slks.php" class="nav-sub-item <?= menuActive('slks') ?>">SLKS / SKP</a>
+    <a href="tunjangan.php" class="nav-sub-item <?= menuActive('tunjangan') ?>">Tunjangan</a>
   </div>
 
   <?php if (isAdmin()): ?>
@@ -421,15 +414,6 @@ textarea.form-control{resize:vertical;min-height:80px}
   <?php endif; ?>
 
   <div class="sb-section">Informasi</div>
-  <a href="#" class="nav-item">
-    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3z"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-    Pengumuman
-    <span class="nav-badge">2</span>
-  </a>
-  <a href="#" class="nav-item">
-    <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-    Kalender Kegiatan
-  </a>
   <a href="profile.php" class="nav-item <?= menuActive('profil') ?>">
     <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
     Profil Saya
