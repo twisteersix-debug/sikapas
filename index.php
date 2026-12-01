@@ -584,6 +584,224 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
   </a>
   <?php endif; ?>
 
+  <!-- Sidebar footer -->
+  <div class="sb-footer">
+    <div class="sb-footer-logo">
+      <img src="logo.png" alt="" onerror="this.style.display='none'">
+    </div>
+    <div class="sb-footer-text">
+      <strong>KEMENTERIAN IMIGRASI<br>DAN PEMASYARAKATAN</strong>
+      REPUBLIK INDONESIA<br>
+      © 2026 SIKAPAS.RIAU
+    </div>
+  </div>
+
+</aside><!-- /sidebar -->
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div class="main">
+
+  <!-- ── Topbar ── -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" onclick="toggleSidebar()" title="Toggle menu">
+        <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="topbar-title">Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <!-- Mode gelap (cosmetic) -->
+      <button class="icon-btn" title="Mode Gelap">
+        <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <!-- Notifikasi -->
+      <button class="icon-btn" title="Notifikasi">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-badge">3</span>
+      </button>
+      <!-- User profile -->
+      <div class="user-pill" id="userPill" onclick="toggleUser(event)">
+        <div class="user-ava"><?= htmlspecialchars($user['inisial'] ?? 'A') ?></div>
+        <div class="user-info">
+          <div class="user-name"><?= htmlspecialchars($user['nama'] ?? 'Admin') ?></div>
+          <div class="user-role"><?= isAdmin() ? 'Administrator' : ucfirst($user['role'] ?? 'Operator') ?></div>
+        </div>
+        <svg class="user-caret" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        <div class="user-dropdown">
+          <div style="padding:14px 16px 10px;border-bottom:1px solid var(--gray-100)">
+            <div style="font-size:13px;font-weight:700;color:var(--gray-800)"><?= htmlspecialchars($user['nama'] ?? '') ?></div>
+            <div style="font-size:11px;color:var(--gray-400)"><?= isAdmin() ? 'Administrator' : ucfirst($user['role'] ?? '') ?></div>
+            <?php if ($userSatker): ?><div style="font-size:11px;color:var(--blue);font-weight:600">🏢 <?= htmlspecialchars($userSatker) ?></div><?php endif; ?>
+          </div>
+          <a href="profile.php" class="dd-item">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            Profil Saya
+          </a>
+          <div class="dd-divider"></div>
+          <a href="logout.php" class="dd-item red">
+            <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Keluar
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Content ── -->
+  <div class="content">
+
+    <!-- HERO BANNER -->
+    <div class="hero">
+      <div class="hero-wm">
+        <img src="logo.png" alt="" onerror="this.style.display='none'">
+      </div>
+      <div class="hero-avatar"><?= htmlspecialchars($user['inisial'] ?? 'A') ?></div>
+      <div class="hero-body">
+        <div class="hero-greeting">Selamat Datang Kembali,</div>
+        <div class="hero-name">
+          <?= strtoupper(htmlspecialchars($user['nama'] ?? 'Admin')) ?>
+          <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="hero-role"><?= isAdmin() ? 'Administrator' : ucfirst($user['role'] ?? 'Operator') ?><?= $userSatker ? ' — '.$userSatker : '' ?></div>
+        <div class="hero-slogan">✦ Satu Sikap, Satu Data PAS Riau ✦</div>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-meta-item">
+          <div class="hero-meta-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="hero-meta-label">Hari ini</div>
+          <div class="hero-meta-val"><?= date('d M Y') ?><br><span style="font-size:11px;font-weight:500;opacity:.7"><?= ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][date('w')] ?></span></div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div class="hero-meta-label">Waktu</div>
+          <div class="hero-meta-val" id="clock">--:--:--</div>
+        </div>
+        <div class="hero-meta-item">
+          <div class="hero-meta-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div class="hero-meta-label">Lokasi</div>
+          <div class="hero-meta-val">Kanwil Ditjenpas<br><span style="font-size:11px;opacity:.7">Riau</span></div>
+        </div>
+      </div>
+    </div><!-- /hero -->
+
+    <!-- STAT CARDS -->
+    <div class="stat-row">
+      <div class="stat-card">
+        <div class="stat-icon si-blue">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-label">Total Pegawai</div>
+          <div class="stat-value"><?= number_format($totalPegawai) ?></div>
+          <div class="stat-trend trend-up">
+            <svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            <?= $aktif ?> aktif
+          </div>
+        </div>
+        <svg class="stat-spark" width="80" height="40" viewBox="0 0 80 40"><polyline points="0,35 15,28 30,32 45,18 60,22 75,10 80,14" stroke="#1e6fbf" stroke-width="2" fill="none" opacity="0.5"/></svg>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-green">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-label">Satker</div>
+          <div class="stat-value"><?= $totalSatker ?></div>
+          <div class="stat-trend trend-same">
+            <svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Tidak berubah
+          </div>
+        </div>
+        <svg class="stat-spark" width="80" height="40" viewBox="0 0 80 40"><polyline points="0,20 20,20 40,20 60,20 80,20" stroke="#16a34a" stroke-width="2" fill="none" opacity="0.5"/></svg>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-orange">
+          <svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-label">Arsip Aktif</div>
+          <div class="stat-value"><?= number_format($totalArsip) ?></div>
+          <div class="stat-trend trend-up">
+            <svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            Dokumen tersimpan
+          </div>
+        </div>
+        <svg class="stat-spark" width="80" height="40" viewBox="0 0 80 40"><polyline points="0,38 15,30 30,34 45,20 60,25 75,12 80,16" stroke="#ea7c17" stroke-width="2" fill="none" opacity="0.5"/></svg>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon si-purple">
+          <svg viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        </div>
+        <div class="stat-body">
+          <div class="stat-label">KGB Bulan Ini</div>
+          <div class="stat-value"><?= $kgbBulanIni ?></div>
+          <div class="stat-trend trend-up">
+            <svg width="12" height="12" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            Kenaikan gaji berkala
+          </div>
+        </div>
+        <svg class="stat-spark" width="80" height="40" viewBox="0 0 80 40"><polyline points="0,32 15,28 30,22 45,26 60,16 75,10 80,13" stroke="#7c3aed" stroke-width="2" fill="none" opacity="0.5"/></svg>
+      </div>
+    </div><!-- /stat-row -->
+
+    <!-- ROW: Charts + Pengumuman -->
+    <div class="grid-3">
+
+      <!-- Donut: Komposisi Status -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Komposisi Pegawai</span>
+        </div>
+        <div class="card-body" style="padding-bottom:4px">
+          <div class="chart-wrap" style="height:200px">
+            <canvas id="chartStatus"></canvas>
+            <div class="donut-center">
+              <div class="donut-val"><?= $totalPegawai ?></div>
+              <div class="donut-lbl">Pegawai</div>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-dot-wrap"><div class="legend-dot" style="background:#16a34a"></div><span class="legend-name">Aktif</span></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="legend-count"><?= $aktif ?></span>
+              <span class="legend-pct"><?= $totalPegawai ? round($aktif/$totalPegawai*100) : 0 ?>%</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot-wrap"><div class="legend-dot" style="background:#dc2626"></div><span class="legend-name">Pensiun</span></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="legend-count"><?= $pensiun ?></span>
+              <span class="legend-pct"><?= $totalPegawai ? round($pensiun/$totalPegawai*100) : 0 ?>%</span>
+            </div>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot-wrap"><div class="legend-dot" style="background:#f59e0b"></div><span class="legend-name">Dalam Proses</span></div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="legend-count"><?= $proses ?></span>
+              <span class="legend-pct"><?= $totalPegawai ? round($proses/$totalPegawai*100) : 0 ?>%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar: Distribusi Golongan -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Pegawai per Golongan</span>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap" style="height:220px">
+            <canvas id="chartGol"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pengumuman -->
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Pengumuman Terbaru</span>
         </div>
         <div class="notif-list">
           <div class="notif-item">
