@@ -83,3 +83,11 @@ CREATE TABLE IF NOT EXISTS activity_log (
 -- repo publik v1.0 — anggap sudah bocor. Reset lewat CLI:
 --   php bin/create-admin.php admin "PasswordBaruYangKuat"
 -- (skrip itu update user yang sudah ada, bukan cuma insert)
+
+-- 2026-12-01: kolom kategori + keterangan tabel arsip.
+-- arsip.php (kartu Statistik + filter kategori) dan API arsip memakainya,
+-- tapi kolomnya tidak ada di skema v2.0 — tanpa ini arsip.php fatal 500
+-- untuk pengguna yang bisa edit. Jalankan di DB yang sudah ada:
+ALTER TABLE arsip
+  ADD COLUMN IF NOT EXISTS jenis_dokumen VARCHAR(50) NULL AFTER tipe_file,
+  ADD COLUMN IF NOT EXISTS keterangan TEXT NULL AFTER jenis_dokumen;

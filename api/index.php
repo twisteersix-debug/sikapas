@@ -565,8 +565,14 @@ if ($module === 'slks') {
 if ($module === 'arsip') {
     if ($action === 'list') {
         $q    = '%'.($_GET['q'] ?? '').'%';
-        $stmt = $db->prepare("SELECT * FROM arsip WHERE nama_file LIKE ? ORDER BY created_at DESC LIMIT 100");
-        $stmt->execute([$q]);
+        $jenis = $_GET['jenis'] ?? '';
+        if ($jenis !== '') {
+            $stmt = $db->prepare("SELECT * FROM arsip WHERE nama_file LIKE ? AND jenis_dokumen=? ORDER BY created_at DESC LIMIT 100");
+            $stmt->execute([$q, $jenis]);
+        } else {
+            $stmt = $db->prepare("SELECT * FROM arsip WHERE nama_file LIKE ? ORDER BY created_at DESC LIMIT 100");
+            $stmt->execute([$q]);
+        }
         echo json_encode(['success'=>true,'data'=>$stmt->fetchAll()]);
         exit;
     }
@@ -586,8 +592,10 @@ if ($module === 'arsip') {
         if (!move_uploaded_file($file['tmp_name'], $dir.$fname)) { echo json_encode(['success'=>false,'message'=>'Gagal menyimpan file']); exit; }
         $tipe = strtoupper($ext);
         $kb   = round($file['size'] / 1024);
-        $stmt = $db->prepare("INSERT INTO arsip (nama_file,path_file,tipe_file,ukuran_kb,uploaded_by) VALUES (?,?,?,?,?)");
-        $stmt->execute([$file['name'],'uploads/dokumen/'.$fname,$tipe,$kb,$uid]);
+        $jenisDok = $_POST['jenis_dokumen'] ?? '';
+        $ket      = $_POST['keterangan'] ?? '';
+        $stmt = $db->prepare("INSERT INTO arsip (nama_file,path_file,tipe_file,jenis_dokumen,keterangan,ukuran_kb,uploaded_by) VALUES (?,?,?,?,?,?,?)");
+        $stmt->execute([$file['name'],'uploads/dokumen/'.$fname,$tipe,$jenisDok,$ket,$kb,$uid]);
         logActivity('Upload', 'Arsip', "Upload file: ".$file['name']);
         echo json_encode(['success'=>true,'message'=>'File berhasil diupload']);
         exit;

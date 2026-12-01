@@ -166,6 +166,8 @@ CREATE TABLE IF NOT EXISTS arsip (
   nama_file    VARCHAR(255) NOT NULL,
   path_file    VARCHAR(500) NOT NULL,
   tipe_file    VARCHAR(20),    -- PDF, Excel, Word, dst
+  jenis_dokumen VARCHAR(50),   -- Kategori dokumen: SK CPNS, Ijazah, dst (dipakai filter + statistik arsip.php)
+  keterangan   TEXT NULL,
   ukuran_kb    INT,
   uploaded_by  INT,
   created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
