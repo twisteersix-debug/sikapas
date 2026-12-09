@@ -537,6 +537,11 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
     Dashboard
   </a>
 
+  <a href="satker.php" class="nav-item">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Satker
+  </a>
+
   <div class="nav-item" onclick="toggleSub('sub-pegawai',this)">
     <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
     Pegawai
@@ -547,33 +552,6 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
     <a href="pegawai.php" class="nav-sub-item">Semua Pegawai</a>
     <a href="mutasi.php" class="nav-sub-item">Mutasi Pegawai</a>
     <a href="pengingat.php" class="nav-sub-item">Pengingat Pensiun</a>
-  </div>
-
-  <div class="nav-item" onclick="toggleSub('sub-arsip',this)">
-    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-    Arsip Kepegawaian
-    <svg class="nav-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
-  <div class="nav-sub" id="sub-arsip">
-    <a href="dokumen.php" class="nav-sub-item">Dokumen Pegawai</a>
-    <a href="arsip.php" class="nav-sub-item">Arsip File</a>
-  </div>
-
-  <a href="satker.php" class="nav-item">
-    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-    Satker
-  </a>
-
-  <div class="nav-item" onclick="toggleSub('sub-lap',this)">
-    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-    Laporan
-    <svg class="nav-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-  </div>
-  <div class="nav-sub" id="sub-lap">
-    <a href="kgb.php" class="nav-sub-item">Kenaikan Gaji Berkala</a>
-    <a href="slks.php" class="nav-sub-item">SLKS / SKP</a>
-    <a href="tunjangan.php" class="nav-sub-item">Tunjangan</a>
-    <a href="rekapitulasi.php" class="nav-sub-item">Rekapitulasi Pegawai</a>
   </div>
 
   <div class="nav-item" onclick="toggleSub('sub-khusus',this)">
@@ -592,6 +570,28 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
   </div>
 
   <?php if (isAdmin()): ?>
+
+  <div class="nav-item" onclick="toggleSub('sub-lap',this)">
+    <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Laporan
+    <svg class="nav-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="nav-sub" id="sub-lap">
+    <a href="kgb.php" class="nav-sub-item">Kenaikan Gaji Berkala</a>
+    <a href="slks.php" class="nav-sub-item">SLKS / SKP</a>
+    <a href="tunjangan.php" class="nav-sub-item">Tunjangan</a>
+    <a href="rekapitulasi.php" class="nav-sub-item">Rekapitulasi Pegawai</a>
+  </div>
+
+  <div class="nav-item" onclick="toggleSub('sub-arsip',this)">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    Arsip Kepegawaian
+    <svg class="nav-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="nav-sub" id="sub-arsip">
+    <a href="dokumen.php" class="nav-sub-item">Dokumen Pegawai</a>
+    <a href="arsip.php" class="nav-sub-item">Arsip File</a>
+  </div>
   <div class="sb-section">Pengaturan</div>
   <a href="users.php" class="nav-item">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
