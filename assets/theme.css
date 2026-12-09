@@ -116,3 +116,9 @@ html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,.main::-webkit-scrol
 html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb,.modal-overlay::-webkit-scrollbar-thumb{background:var(--theme);border-radius:7px;border:2px solid var(--theme-pale)}
 .sidebar{overflow-y:scroll !important}
 .content{overflow-y:scroll !important}
+/* Submenu terbuka bisa digulir sendiri */
+.nav-sub.open{max-height:176px !important;overflow-y:scroll !important;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:var(--theme) var(--theme-pale);margin-right:4px}
+.nav-sub::-webkit-scrollbar{width:8px}
+.nav-sub::-webkit-scrollbar-track{background:var(--theme-pale);border-radius:4px}
+.nav-sub::-webkit-scrollbar-thumb{background:var(--theme);border-radius:4px}
+.nav-sub::-webkit-scrollbar-thumb:hover{background:var(--theme-dark)}

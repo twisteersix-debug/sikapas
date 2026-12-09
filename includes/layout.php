@@ -337,7 +337,7 @@ textarea.form-control{resize:vertical;min-height:80px}
   .topbar{padding:0 14px}
 }
 </style>
-<link rel="stylesheet" href="assets/theme.css?v=5">
+<link rel="stylesheet" href="assets/theme.css?v=6">
 <script src="assets/theme.js?v=1"></script>
 </head>
 <body>
