@@ -50,14 +50,14 @@ include 'includes/layout.php';
 <!-- Filter -->
 <div class="card" style="margin-bottom:16px">
   <div class="card-body" style="padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-    <input type="text" id="f-q" placeholder="🔍 Cari nama / NIP / jabatan..." class="form-control" style="flex:1;min-width:180px" oninput="loadData()">
-    <select id="f-satker" class="form-control" style="width:220px" onchange="applyClientFilter()">
+    <input type="text" id="f-q" placeholder="🔍 Cari nama / NIP / jabatan..." class="form-control" style="flex:1;min-width:180px" oninput="loadData(1)">
+    <select id="f-satker" class="form-control" style="width:220px" onchange="loadData(1)">
       <option value="">Semua Satker</option>
       <?php foreach ($satkers as $s): ?>
       <option value="<?= $s['id'] ?>"><?= htmlspecialchars($s['nama']) ?></option>
       <?php endforeach; ?>
     </select>
-    <select id="f-status" class="form-control" style="width:160px" onchange="applyClientFilter()">
+    <select id="f-status" class="form-control" style="width:160px" onchange="loadData(1)">
       <option value="">Semua Status</option>
       <option value="Aktif">Aktif</option>
       <option value="Pensiun">Pensiun</option>
@@ -74,6 +74,13 @@ include 'includes/layout.php';
       <thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Jabatan</th><th>Golongan</th><th>Satker</th><th>TMT PNS</th><th>Status</th><th>Aksi</th></tr></thead>
       <tbody id="tbody"><tr><td colspan="9" class="loading">Memuat data pegawai...</td></tr></tbody>
     </table>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 20px;flex-wrap:wrap">
+    <span id="page-info" style="font-size:13px;color:var(--gray-600)"></span>
+    <span style="display:flex;gap:8px">
+      <button class="btn btn-outline" id="btn-prev" onclick="loadData(curPage-1)">← Sebelumnya</button>
+      <button class="btn btn-outline" id="btn-next" onclick="loadData(curPage+1)">Berikutnya →</button>
+    </span>
   </div>
 </div>
 
@@ -187,35 +194,38 @@ function statusBadge(st) {
   return '<span class="badge badge-gray">' + esc(st || '-') + '</span>';
 }
 
-async function loadData() {
+let curPage = 1, totalPages = 1, totalRows = 0;
+async function loadData(page = 1) {
+  curPage = Math.max(1, page);
   const q = document.getElementById('f-q').value;
-  const url = `${API}?module=pegawai&action=list&q=${encodeURIComponent(q)}`;
+  const satker = document.getElementById('f-satker').value;
+  const status = document.getElementById('f-status').value;
+  const url = `${API}?module=pegawai&action=list&q=${encodeURIComponent(q)}&satker_id=${encodeURIComponent(satker)}&status=${encodeURIComponent(status)}&page=${curPage}&per_page=50`;
   try {
     const r = await fetch(url, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
     const res = await r.json();
     if (!res.success) { showToast(res.message || 'Gagal memuat data', 'error'); return; }
     rows = res.data || [];
-    applyClientFilter();
+    totalRows = res.total || 0;
+    totalPages = res.pages || 1;
+    if (res.stats) {
+      document.getElementById('st-total').textContent = res.stats.total.toLocaleString('id-ID');
+      document.getElementById('st-aktif').textContent = res.stats.aktif.toLocaleString('id-ID');
+      document.getElementById('st-pensiun').textContent = res.stats.pensiun.toLocaleString('id-ID');
+    }
+    render(rows);
   } catch (e) {
     showToast('Gagal memuat data', 'error');
   }
 }
 
-// API list tidak punya filter satker/status — filter di sisi klien.
-function applyClientFilter() {
-  const satker = document.getElementById('f-satker').value;
-  const status = document.getElementById('f-status').value;
-  let data = rows;
-  if (satker) data = data.filter(d => String(d.satker_id) === String(satker));
-  if (status) data = data.filter(d => d.status === status);
-  render(data);
-}
-
 function render(data) {
-  document.getElementById('st-total').textContent = rows.length;
-  document.getElementById('st-aktif').textContent = rows.filter(d => d.status === 'Aktif').length;
-  document.getElementById('st-pensiun').textContent = rows.filter(d => d.status === 'Pensiun').length;
-  document.getElementById('list-title').textContent = `Daftar Pegawai (${data.length})`;
+  document.getElementById('list-title').textContent = `Daftar Pegawai (${totalRows.toLocaleString('id-ID')})`;
+  const from = totalRows ? (curPage - 1) * 50 + 1 : 0;
+  const to = (curPage - 1) * 50 + data.length;
+  document.getElementById('page-info').textContent = `Menampilkan ${from}–${to} dari ${totalRows.toLocaleString('id-ID')} pegawai · Halaman ${curPage} dari ${totalPages}`;
+  document.getElementById('btn-prev').disabled = curPage <= 1;
+  document.getElementById('btn-next').disabled = curPage >= totalPages;
 
   const tb = document.getElementById('tbody');
   if (!data.length) {
@@ -224,7 +234,7 @@ function render(data) {
   }
   tb.innerHTML = data.map((d, i) => `
     <tr>
-      <td style="color:var(--gray-400);font-size:12px">${i + 1}</td>
+      <td style="color:var(--gray-400);font-size:12px">${(curPage - 1) * 50 + i + 1}</td>
       <td style="font-weight:600">${esc(d.nama)}</td>
       <td style="font-family:monospace;font-size:12px">${esc(d.nip)}</td>
       <td style="font-size:12px">${esc(d.jabatan) || '<span style="color:var(--gray-400)">—</span>'}</td>
@@ -244,7 +254,7 @@ function resetFilter() {
   document.getElementById('f-q').value = '';
   document.getElementById('f-satker').value = '';
   document.getElementById('f-status').value = '';
-  loadData();
+  loadData(1);
 }
 
 function openForm(id) {

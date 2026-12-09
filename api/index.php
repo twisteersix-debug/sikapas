@@ -141,10 +141,31 @@ if ($module === 'pegawai') {
     if ($action === 'list') {
         $q      = '%'.($_GET['q'] ?? '').'%';
         $satKl  = satkerClause('p');
-        $sql    = "SELECT p.*, s.nama AS satker FROM pegawai p LEFT JOIN satker s ON s.id=p.satker_id WHERE (p.nama LIKE ? OR p.nip LIKE ? OR p.jabatan LIKE ?)$satKl ORDER BY p.nama LIMIT 200";
-        $stmt   = $db->prepare($sql);
-        $stmt->execute([$q, $q, $q]);
-        echo json_encode(['success'=>true,'data'=>$stmt->fetchAll()]);
+        $where  = "(p.nama LIKE ? OR p.nip LIKE ? OR p.jabatan LIKE ?)$satKl";
+        $params = [$q, $q, $q];
+        if (!empty($_GET['satker_id'])) { $where .= " AND p.satker_id = ?"; $params[] = (int)$_GET['satker_id']; }
+        if (!empty($_GET['status']))    { $where .= " AND p.status = ?";    $params[] = $_GET['status']; }
+        $page    = max(1, (int)($_GET['page'] ?? 1));
+        $perPage = min(200, max(10, (int)($_GET['per_page'] ?? 50)));
+        $offset  = ($page - 1) * $perPage;
+
+        $stmt = $db->prepare("SELECT COUNT(*) FROM pegawai p WHERE $where");
+        $stmt->execute($params);
+        $total = (int)$stmt->fetchColumn();
+
+        // Statistik dalam cakupan satker user (tanpa filter pencarian)
+        $stats = $db->query("SELECT COUNT(*) AS total,
+            SUM(p.status='Aktif') AS aktif, SUM(p.status='Pensiun') AS pensiun
+            FROM pegawai p WHERE 1=1$satKl")->fetch();
+
+        $stmt = $db->prepare("SELECT p.*, s.nama AS satker FROM pegawai p
+            LEFT JOIN satker s ON s.id=p.satker_id WHERE $where
+            ORDER BY p.nama LIMIT $perPage OFFSET $offset");
+        $stmt->execute($params);
+        echo json_encode(['success'=>true,'data'=>$stmt->fetchAll(),
+            'total'=>$total,'page'=>$page,'per_page'=>$perPage,
+            'pages'=>max(1, (int)ceil($total / $perPage)),
+            'stats'=>['total'=>(int)$stats['total'],'aktif'=>(int)$stats['aktif'],'pensiun'=>(int)$stats['pensiun']]]);
         exit;
     }
 
