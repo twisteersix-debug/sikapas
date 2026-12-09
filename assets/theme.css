@@ -109,3 +109,10 @@ a{color:var(--theme)}
 .tbl-wrap::-webkit-scrollbar{height:10px;width:10px}
 .tbl-wrap::-webkit-scrollbar-track{background:var(--theme-pale)}
 .tbl-wrap::-webkit-scrollbar-thumb{background:var(--theme);border-radius:6px}
+/* Scrollbar jelas di semua menu utama & area gulir */
+html,body,.main,.sidebar,.content,.modal-overlay,.tbl-wrap{scrollbar-width:thin;scrollbar-color:var(--theme) var(--theme-pale)}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.main::-webkit-scrollbar,.modal-overlay::-webkit-scrollbar{width:12px;height:12px}
+html::-webkit-scrollbar-track,body::-webkit-scrollbar-track,.main::-webkit-scrollbar-track,.modal-overlay::-webkit-scrollbar-track{background:var(--theme-pale)}
+html::-webkit-scrollbar-thumb,body::-webkit-scrollbar-thumb,.main::-webkit-scrollbar-thumb,.modal-overlay::-webkit-scrollbar-thumb{background:var(--theme);border-radius:7px;border:2px solid var(--theme-pale)}
+.sidebar{overflow-y:scroll !important}
+.content{overflow-y:scroll !important}

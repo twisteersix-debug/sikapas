@@ -267,7 +267,7 @@ tr:hover td{background:var(--gray-50)}
 }
 @media(max-width:560px){.stat-row{grid-template-columns:1fr}}
 </style>
-<link rel="stylesheet" href="assets/theme.css?v=4">
+<link rel="stylesheet" href="assets/theme.css?v=5">
 <script src="assets/theme.js?v=1"></script>
 </head>
 <body>
