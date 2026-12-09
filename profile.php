@@ -106,8 +106,8 @@ $roleBg   = ['admin'=>'#1a2e5a','operator'=>'#1a7a38','viewer'=>'#8a5500','pegaw
 $pageTitle  = 'Profil Saya';
 $activeMenu = 'profil';
 $extraHead  = '<style>
-.profile-wrap{max-width:860px}
-.profile-hero{background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:var(--radius);padding:2rem;display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem;color:#fff}
+.profile-wrap{max-width:860px;margin:0 auto}
+.profile-hero{background:linear-gradient(135deg,var(--theme-dark,#0a4f96),var(--theme,#0b6bcb));border-radius:16px;padding:2rem;display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem;color:#fff}
 .avatar{width:80px;height:80px;border-radius:50%;background:#e87d2a;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#fff;border:3px solid rgba(255,255,255,.3);flex-shrink:0}
 .profile-info h2{font-size:22px;font-weight:700;margin-bottom:4px}
 .profile-info .uname{font-size:14px;color:rgba(255,255,255,.75);margin-bottom:8px}
