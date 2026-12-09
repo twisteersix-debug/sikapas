@@ -317,6 +317,7 @@ tr:hover td{background:var(--gray-50)}
     <a href="kgb.php" class="nav-sub-item">Kenaikan Gaji Berkala</a>
     <a href="slks.php" class="nav-sub-item">SLKS / SKP</a>
     <a href="tunjangan.php" class="nav-sub-item">Tunjangan</a>
+    <a href="rekapitulasi.php" class="nav-sub-item">Rekapitulasi Pegawai</a>
   </div>
 
   <?php if (isAdmin()): ?>

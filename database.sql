@@ -51,6 +51,16 @@ CREATE TABLE IF NOT EXISTS pegawai (
   no_npwp       VARCHAR(25)  NULL,
   no_taspen     VARCHAR(25)  NULL,
   foto          VARCHAR(255) NULL,  -- path relatif, mis. uploads/foto/...
+  jenis_kelamin VARCHAR(15)  NULL,
+  pendidikan    VARCHAR(60)  NULL,
+  pangkat       VARCHAR(80)  NULL,
+  jenis_jabatan VARCHAR(40)  NULL,  -- ESELON III.a / FUNGSIONAL / PELAKSANA
+  jabatan_konversi VARCHAR(120) NULL,
+  nomor_sk      VARCHAR(150) NULL,
+  tgl_sk        DATE NULL,
+  kelas_jabatan INT NULL,
+  tmt_cpns      DATE NULL,
+  keterangan    VARCHAR(255) NULL,
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (satker_id) REFERENCES satker(id) ON DELETE SET NULL,

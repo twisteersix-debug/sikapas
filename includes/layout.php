@@ -391,16 +391,17 @@ textarea.form-control{resize:vertical;min-height:80px}
     Satker
   </a>
 
-  <div class="nav-item <?= subActive(['kgb','slks','tunjangan']) ?>"
+  <div class="nav-item <?= subActive(['kgb','slks','tunjangan','rekapitulasi']) ?>"
        onclick="toggleSub('sub-lap',this)">
     <svg class="nav-icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
     Laporan
-    <svg class="nav-arrow <?= arrowRotated(['kgb','slks','tunjangan']) ?>" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    <svg class="nav-arrow <?= arrowRotated(['kgb','slks','tunjangan','rekapitulasi']) ?>" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
-  <div class="nav-sub <?= subOpen(['kgb','slks','tunjangan']) ?>" id="sub-lap">
+  <div class="nav-sub <?= subOpen(['kgb','slks','tunjangan','rekapitulasi']) ?>" id="sub-lap">
     <a href="kgb.php" class="nav-sub-item <?= menuActive('kgb') ?>">Kenaikan Gaji Berkala</a>
     <a href="slks.php" class="nav-sub-item <?= menuActive('slks') ?>">SLKS / SKP</a>
     <a href="tunjangan.php" class="nav-sub-item <?= menuActive('tunjangan') ?>">Tunjangan</a>
+    <a href="rekapitulasi.php" class="nav-sub-item <?= menuActive('rekapitulasi') ?>">Rekapitulasi Pegawai</a>
   </div>
 
   <?php if (isAdmin()): ?>
