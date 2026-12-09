@@ -545,6 +545,7 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
   <div class="nav-sub" id="sub-pegawai">
     <a href="pegawai_satker.php" class="nav-sub-item">Data per Satker</a>
     <a href="pegawai.php" class="nav-sub-item">Semua Pegawai</a>
+    <a href="mutasi.php" class="nav-sub-item">Mutasi Pegawai</a>
     <a href="pengingat.php" class="nav-sub-item">Pengingat Pensiun</a>
   </div>
 

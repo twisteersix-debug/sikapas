@@ -363,15 +363,16 @@ textarea.form-control{resize:vertical;min-height:80px}
     Dashboard
   </a>
 
-  <div class="nav-item <?= subActive(['pegawai','pegawai_satker','pengingat']) ?>"
+  <div class="nav-item <?= subActive(['pegawai','pegawai_satker','pengingat','mutasi']) ?>"
        onclick="toggleSub('sub-pegawai',this)">
     <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
     Pegawai
-    <svg class="nav-arrow <?= arrowRotated(['pegawai','pegawai_satker','pengingat']) ?>" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    <svg class="nav-arrow <?= arrowRotated(['pegawai','pegawai_satker','pengingat','mutasi']) ?>" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
   </div>
-  <div class="nav-sub <?= subOpen(['pegawai','pegawai_satker','pengingat']) ?>" id="sub-pegawai">
+  <div class="nav-sub <?= subOpen(['pegawai','pegawai_satker','pengingat','mutasi']) ?>" id="sub-pegawai">
     <a href="pegawai_satker.php" class="nav-sub-item <?= menuActive('pegawai_satker') ?>">Data per Satker</a>
     <a href="pegawai.php"        class="nav-sub-item <?= menuActive('pegawai') ?>">Semua Pegawai</a>
+    <a href="mutasi.php"         class="nav-sub-item <?= menuActive('mutasi') ?>">Mutasi Pegawai</a>
     <a href="pengingat.php"      class="nav-sub-item <?= menuActive('pengingat') ?>">Pengingat Pensiun</a>
   </div>
 
