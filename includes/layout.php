@@ -404,6 +404,22 @@ textarea.form-control{resize:vertical;min-height:80px}
     <a href="rekapitulasi.php" class="nav-sub-item <?= menuActive('rekapitulasi') ?>">Rekapitulasi Pegawai</a>
   </div>
 
+  <div class="nav-item <?= subActive(['daftar_purnabakti','daftar_tenaga_medis','daftar_pejabat_kanwil','daftar_jf_pkp','daftar_jf_pk','daftar_perbantuan','daftar_operator_sdm']) ?>"
+       onclick="toggleSub('sub-khusus',this)">
+    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    Data Khusus
+    <svg class="nav-arrow <?= arrowRotated(['daftar_purnabakti','daftar_tenaga_medis','daftar_pejabat_kanwil','daftar_jf_pkp','daftar_jf_pk','daftar_perbantuan','daftar_operator_sdm']) ?>" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="nav-sub <?= subOpen(['daftar_purnabakti','daftar_tenaga_medis','daftar_pejabat_kanwil','daftar_jf_pkp','daftar_jf_pk','daftar_perbantuan','daftar_operator_sdm']) ?>" id="sub-khusus">
+    <a href="daftar.php?kategori=purnabakti" class="nav-sub-item <?= menuActive('daftar_purnabakti') ?>">Daftar Purnabakti</a>
+    <a href="daftar.php?kategori=tenaga_medis" class="nav-sub-item <?= menuActive('daftar_tenaga_medis') ?>">Tenaga Medis</a>
+    <a href="daftar.php?kategori=pejabat_kanwil" class="nav-sub-item <?= menuActive('daftar_pejabat_kanwil') ?>">Pejabat Struktural</a>
+    <a href="daftar.php?kategori=jf_pkp" class="nav-sub-item <?= menuActive('daftar_jf_pkp') ?>">JF Pembina Keamanan</a>
+    <a href="daftar.php?kategori=jf_pk" class="nav-sub-item <?= menuActive('daftar_jf_pk') ?>">JF Pembimbing Kemasyarakatan</a>
+    <a href="daftar.php?kategori=perbantuan" class="nav-sub-item <?= menuActive('daftar_perbantuan') ?>">Perbantuan</a>
+    <a href="daftar.php?kategori=operator_sdm" class="nav-sub-item <?= menuActive('daftar_operator_sdm') ?>">Operator SDM</a>
+  </div>
+
   <?php if (isAdmin()): ?>
   <div class="sb-section">Pengaturan</div>
   <a href="users.php" class="nav-item <?= menuActive('users') ?>">

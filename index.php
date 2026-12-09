@@ -575,6 +575,21 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
     <a href="rekapitulasi.php" class="nav-sub-item">Rekapitulasi Pegawai</a>
   </div>
 
+  <div class="nav-item" onclick="toggleSub('sub-khusus',this)">
+    <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    Data Khusus
+    <svg class="nav-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+  </div>
+  <div class="nav-sub" id="sub-khusus">
+    <a href="daftar.php?kategori=purnabakti" class="nav-sub-item">Daftar Purnabakti</a>
+    <a href="daftar.php?kategori=tenaga_medis" class="nav-sub-item">Tenaga Medis</a>
+    <a href="daftar.php?kategori=pejabat_kanwil" class="nav-sub-item">Pejabat Struktural</a>
+    <a href="daftar.php?kategori=jf_pkp" class="nav-sub-item">JF Pembina Keamanan</a>
+    <a href="daftar.php?kategori=jf_pk" class="nav-sub-item">JF Pembimbing Kemasyarakatan</a>
+    <a href="daftar.php?kategori=perbantuan" class="nav-sub-item">Perbantuan</a>
+    <a href="daftar.php?kategori=operator_sdm" class="nav-sub-item">Operator SDM</a>
+  </div>
+
   <?php if (isAdmin()): ?>
   <div class="sb-section">Pengaturan</div>
   <a href="users.php" class="nav-item">
