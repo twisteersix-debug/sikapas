@@ -56,7 +56,7 @@ body {
     font-family: 'Plus Jakarta Sans', sans-serif;
     min-height: 100vh;
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: flex-start;
     overflow: hidden;
     position: relative;
@@ -97,15 +97,23 @@ body {
     );
 }
 
-/* === LOGIN CARD — z-index 10, di sisi kiri === */
+/* === LOGIN PANEL — pembatas kiri dengan background blur === */
 .login-wrapper {
     position: relative;
     z-index: 10;
-    width: 100%;
-    max-width: 420px;
-    padding: 20px;
-    margin-left: 6vw;
+    width: 460px;
+    max-width: 100%;
+    padding: 20px 28px;
+    margin-left: 0;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.10);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.18);
 }
+.login-card { width: 100%; }
 
 .login-card {
     background: transparent;
@@ -277,8 +285,7 @@ body {
 
 /* === RESPONSIVE === */
 @media (max-width: 640px) {
-    body { justify-content: center; }
-    .login-wrapper { margin-left: 0; }
+    .login-wrapper { width: 100%; border-right: none; padding: 16px; }
 }
 @media (max-width: 480px) {
     .login-card {
