@@ -1,0 +1,98 @@
+/* ============================================================
+   SIKAPAS.RIAU — Tema terang gaya PASKOPRIAU + pilihan warna
+   Warna dipilih pengguna disimpan di localStorage (theme.js)
+   dan diterapkan sebagai html[data-color="..."].
+   ============================================================ */
+:root{
+  --theme:#0b6bcb; --theme-dark:#0a4f96; --theme-pale:#e3f0fb;
+  --theme-bg:#eaf4fa; --theme-border:#d7e7f2; --theme-ink:#12304f;
+}
+html[data-color="hijau"]{--theme:#0e7c4a;--theme-dark:#0a5c37;--theme-pale:#e2f4ea;--theme-bg:#eaf6f0;--theme-border:#cfe8da;--theme-ink:#123f2c}
+html[data-color="ungu"]{--theme:#6d28d9;--theme-dark:#521eab;--theme-pale:#efe8fc;--theme-bg:#f1ebfb;--theme-border:#e0d4f5;--theme-ink:#2e1a52}
+html[data-color="oranye"]{--theme:#d97706;--theme-dark:#a85a04;--theme-pale:#fdf0dd;--theme-bg:#fbf3e6;--theme-border:#f2dfc0;--theme-ink:#4a2f08}
+html[data-color="marun"]{--theme:#b42318;--theme-dark:#8c1b12;--theme-pale:#fdecea;--theme-bg:#faf0ef;--theme-border:#f3d5d2;--theme-ink:#4a1611}
+html[data-color="teal"]{--theme:#0f766e;--theme-dark:#0b5953;--theme-pale:#e0f3f1;--theme-bg:#e9f5f4;--theme-border:#cbe7e4;--theme-ink:#0f3a37}
+
+body{background:linear-gradient(180deg,var(--theme-bg),#f4fafd 220px) !important;color:var(--theme-ink)}
+.shell{padding:10px;gap:12px;height:100vh}
+.main{gap:12px}
+
+/* ── Sidebar terang ── */
+.sidebar{background:#fff !important;border:1px solid var(--theme-border);border-radius:16px;box-shadow:0 2px 10px rgba(18,48,79,.05)}
+.sidebar::-webkit-scrollbar-thumb{background:var(--theme-border)}
+.sidebar.collapsed{border:none;box-shadow:none}
+.sb-head{border-bottom:1px solid var(--theme-border) !important}
+.sb-logo-wrap,.sb-logo{background:var(--theme-pale) !important;border-radius:10px}
+.sb-brand{color:var(--theme-dark) !important;letter-spacing:.4px}
+.sb-tagline,.sb-sub{color:#7a93a8 !important}
+.sb-section{color:#8aa5ba !important}
+.nav-item{color:#39536b !important;border-radius:9px}
+.nav-item:hover{background:var(--theme-pale) !important;color:var(--theme-dark) !important}
+.nav-item.active{background:var(--theme-pale) !important;color:var(--theme-dark) !important;font-weight:700;box-shadow:none !important;border-left:3px solid var(--theme)}
+.nav-sub-item{color:#6b859c !important}
+.nav-sub-item:hover{background:var(--theme-pale) !important;color:var(--theme-dark) !important}
+.nav-sub-item.active{color:var(--theme) !important;font-weight:700}
+.sb-footer{border-top:1px solid var(--theme-border) !important}
+.sb-foot-logo,.sb-footer-logo{background:var(--theme-pale) !important}
+.sb-foot-text,.sb-footer-text{color:#8aa5ba !important}
+.sb-foot-text strong,.sb-footer-text strong{color:#39536b !important}
+
+/* ── Topbar kartu ── */
+.topbar{background:#fff !important;border:1px solid var(--theme-border) !important;border-radius:14px;box-shadow:0 2px 10px rgba(18,48,79,.05);height:58px}
+.topbar-title{color:var(--theme-dark) !important;font-weight:800}
+.menu-toggle:hover,.icon-btn:hover{background:var(--theme-pale) !important;color:var(--theme-dark)}
+.user-pill{background:#fff !important;border-color:var(--theme-border) !important}
+.user-pill:hover{background:var(--theme-pale) !important}
+.user-ava{background:linear-gradient(135deg,var(--theme),var(--theme-dark)) !important}
+.user-dropdown{border-color:var(--theme-border) !important;border-radius:14px}
+.dd-item:hover{background:var(--theme-pale) !important}
+
+/* Pilihan warna */
+.color-picker{display:flex;align-items:center;gap:5px;padding:6px 8px;border:1px solid var(--theme-border);border-radius:30px;background:#fff}
+.color-picker .cp-label{font-size:10px;font-weight:700;color:#8aa5ba;letter-spacing:.4px;text-transform:uppercase;margin-right:2px}
+.color-dot{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(18,48,79,.18);cursor:pointer;padding:0;transition:transform .15s}
+.color-dot:hover{transform:scale(1.18)}
+.color-dot.sel{box-shadow:0 0 0 2px var(--theme-ink)}
+
+/* ── Konten ── */
+.content{padding:6px 2px 36px !important}
+.ph-title,.page-title{color:var(--theme-ink) !important}
+.ph-sub{color:#7a93a8 !important}
+.card,.stat-mini,.stat-card{background:#fff !important;border:1px solid var(--theme-border) !important;border-radius:14px !important;box-shadow:0 2px 10px rgba(18,48,79,.04) !important}
+.card-head{border-bottom:1px solid var(--theme-border) !important;background:linear-gradient(180deg,#fbfdff,var(--theme-pale))}
+.card-title{color:var(--theme-ink) !important}
+.hero{border-radius:16px !important;border:1px solid var(--theme-border);background:linear-gradient(120deg,var(--theme-dark),var(--theme)) !important;box-shadow:0 6px 20px rgba(18,48,79,.12)}
+
+/* Tabel gaya contoh: header biru muda */
+table th,.tbl th{background:var(--theme-pale) !important;color:#46617c !important;border-bottom:1px solid var(--theme-border) !important}
+table td{border-bottom:1px solid #eef4f9 !important}
+table tr:hover td{background:#f7fbfe !important}
+
+/* Tombol & form mengikuti warna tema */
+.btn-primary{background:var(--theme) !important}
+.btn-primary:hover{background:var(--theme-dark) !important}
+.btn-outline{color:var(--theme) !important;border-color:var(--theme) !important;background:#fff}
+.btn-outline:hover{background:var(--theme-pale) !important}
+.btn{border-radius:9px}
+.form-control,input[type="text"],input[type="search"],input[type="number"],input[type="date"],input[type="email"],input[type="password"],select,textarea{border-color:var(--theme-border) !important;border-radius:9px}
+.form-control:focus,input:focus,select:focus,textarea:focus{border-color:var(--theme) !important;box-shadow:0 0 0 3px var(--theme-pale) !important;outline:none}
+.badge-blue{background:var(--theme-pale) !important;color:var(--theme-dark) !important}
+.modal{border-radius:16px !important}
+.modal-title{color:var(--theme-ink) !important}
+.toast{background:var(--theme-dark) !important;border-radius:12px}
+.si-blue{background:linear-gradient(135deg,var(--theme),var(--theme-dark)) !important}
+.pf-blue,.satker-bar-fill{background:var(--theme) !important}
+a{color:var(--theme)}
+
+@media(max-width:900px){
+  .shell{padding:0;gap:0}
+  .sidebar{border-radius:0}
+  .topbar{border-radius:0;border-left:none !important;border-right:none !important}
+  .main{gap:0}
+  .content{padding:14px 12px 32px !important}
+}
+@media(max-width:640px){
+  .color-picker .cp-label{display:none}
+  .color-dot{width:13px;height:13px}
+  .user-info{display:none}
+}

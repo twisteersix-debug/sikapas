@@ -511,6 +511,8 @@ html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(
   .hero-name{font-size:20px}
 }
 </style>
+<link rel="stylesheet" href="assets/theme.css?v=1">
+<script src="assets/theme.js?v=1"></script>
 </head>
 <body>
 <div class="shell">
