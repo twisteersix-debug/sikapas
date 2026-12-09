@@ -57,7 +57,7 @@ body {
     min-height: 100vh;
     display: flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     overflow: hidden;
     position: relative;
     background: #061437;
@@ -97,13 +97,14 @@ body {
     );
 }
 
-/* === LOGIN CARD — z-index 10, presisi tengah === */
+/* === LOGIN CARD — z-index 10, di sisi kiri === */
 .login-wrapper {
     position: relative;
     z-index: 10;
     width: 100%;
     max-width: 420px;
     padding: 20px;
+    margin-left: 6vw;
 }
 
 .login-card {
@@ -275,6 +276,10 @@ body {
 }
 
 /* === RESPONSIVE === */
+@media (max-width: 640px) {
+    body { justify-content: center; }
+    .login-wrapper { margin-left: 0; }
+}
 @media (max-width: 480px) {
     .login-card {
         padding: 32px 22px 24px;
