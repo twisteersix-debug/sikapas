@@ -275,12 +275,13 @@ body {
 }
 .login-footer p {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.70);
+    color: #334155;
     line-height: 1.6;
+    text-shadow: 0 1px 10px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.95);
 }
 .login-footer strong {
-    color: rgba(255, 255, 255, 0.90);
-    font-weight: 600;
+    color: #0f172a;
+    font-weight: 700;
 }
 
 /* === RESPONSIVE === */
@@ -377,12 +378,12 @@ body {
 
             <button type="submit" class="btn-login">Masuk ke Sistem</button>
         </form>
-    </div>
 
-    <!-- Tagline -->
-    <div class="login-footer">
-        <p><strong>Satu Sikap, Satu Data PAS Riau</strong><br>
-        Kanwil Direktorat Jenderal Pemasyarakatan Riau</p>
+        <!-- Tagline -->
+        <div class="login-footer">
+            <p><strong>Satu Sikap, Satu Data PAS Riau</strong><br>
+            Kanwil Direktorat Jenderal Pemasyarakatan Riau</p>
+        </div>
     </div>
 </div>
 
