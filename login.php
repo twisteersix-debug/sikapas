@@ -13,6 +13,7 @@ if (!empty($_SESSION['user_id'])) {
  $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    validateCsrf();
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
@@ -55,8 +56,8 @@ body {
     font-family: 'Plus Jakarta Sans', sans-serif;
     min-height: 100vh;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
+    justify-content: flex-start;
     overflow: hidden;
     position: relative;
     background: #061437;
@@ -96,25 +97,32 @@ body {
     );
 }
 
-/* === LOGIN CARD — z-index 10, presisi tengah === */
+/* === LOGIN PANEL — pembatas kiri dengan background blur === */
 .login-wrapper {
     position: relative;
     z-index: 10;
-    width: 100%;
-    max-width: 420px;
-    padding: 20px;
-}
-
-.login-card {
-    background: rgba(255, 255, 255, 0.08);
+    width: 460px;
+    max-width: 100%;
+    padding: 20px 28px;
+    margin-left: 0;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.10);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-right: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 24px 0 60px rgba(0, 0, 0, 0.18);
+}
+.login-card { width: 100%; }
+
+.login-card {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid transparent;
     border-radius: 24px;
     padding: 40px 36px 32px;
-    box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.30),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: none;
     text-align: center;
 }
 
@@ -143,14 +151,16 @@ body {
     color: #0f172a;
     letter-spacing: -0.3px;
     margin-bottom: 6px;
+    text-shadow: 0 1px 12px rgba(255,255,255,.85), 0 0 3px rgba(255,255,255,.9);
 }
 .login-title span {
     color: #1e40af;
 }
 .login-subtitle {
     font-size: 11.5px;
-    color: #64748b;
+    color: #334155;
     line-height: 1.55;
+    text-shadow: 0 1px 10px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.95);
     margin-bottom: 28px;
     max-width: 300px;
     margin-left: auto;
@@ -186,8 +196,9 @@ body {
 .form-label {
     display: block;
     font-size: 12px;
-    font-weight: 600;
-    color: #475569;
+    font-weight: 700;
+    color: #1e293b;
+    text-shadow: 0 1px 10px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.95);
     margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -264,15 +275,19 @@ body {
 }
 .login-footer p {
     font-size: 11px;
-    color: rgba(255, 255, 255, 0.70);
+    color: #334155;
     line-height: 1.6;
+    text-shadow: 0 1px 10px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.95);
 }
 .login-footer strong {
-    color: rgba(255, 255, 255, 0.90);
-    font-weight: 600;
+    color: #0f172a;
+    font-weight: 700;
 }
 
 /* === RESPONSIVE === */
+@media (max-width: 640px) {
+    .login-wrapper { width: 100%; border-right: none; padding: 16px; }
+}
 @media (max-width: 480px) {
     .login-card {
         padding: 32px 22px 24px;
@@ -282,17 +297,63 @@ body {
     .login-wrapper { padding: 16px; }
 }
 </style>
+<style>
+/* === Referensi Pinterest: kartu putih split-panel, panel gambar miring === */
+body{align-items:center;justify-content:center;padding:24px;background:linear-gradient(102deg,#0b1626 0%,#0b1626 54%,#eef1f1 54.2%,#eef1f1 100%)}
+.login-wrapper{width:min(1150px,96vw);max-width:none;min-height:min(660px,92vh);margin:0;padding:12px;display:grid;grid-template-columns:1.1fr 1fr;gap:0;background:#fff;border:none;border-radius:36px;box-shadow:0 24px 70px rgba(5,11,22,.28);backdrop-filter:none;-webkit-backdrop-filter:none;overflow:hidden}
+.visual-panel{position:relative;border-radius:28px;overflow:hidden;clip-path:polygon(0 0,100% 0,93% 100%,0 100%);min-height:560px;background:#0b1626}
+.visual-panel .bg-image{position:absolute;inset:0;z-index:0}
+.visual-panel .bg-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(5,11,22,.28) 0%,rgba(5,11,22,0) 35%,rgba(5,11,22,.72) 100%)}
+.visual-top{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:22px 26px;color:#fff}
+.visual-brand{font-size:14px;font-weight:700;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.visual-pill{font-size:12px;font-weight:600;color:#fff;border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:7px 16px;background:rgba(5,11,22,.18)}
+.visual-bottom{position:absolute;left:26px;bottom:24px;z-index:2;display:flex;align-items:center;gap:12px;color:#fff}
+.visual-ava{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#f0442e,#e66a32);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;border:2px solid rgba(255,255,255,.7)}
+.visual-bottom strong{display:block;font-size:15px}
+.visual-bottom span{display:block;font-size:12px;color:rgba(255,255,255,.78)}
+.login-card{width:100%;max-width:360px;margin:auto;padding:36px 10px;text-align:center}
+.logo-badge{width:52px;height:52px;border-radius:14px;margin-bottom:16px;background:linear-gradient(135deg,#f0442e,#e66a32);box-shadow:0 8px 24px rgba(240,68,46,.30)}
+.logo-badge svg{width:26px;height:26px}
+.login-title{font-size:36px;font-weight:800;color:#111;letter-spacing:-.8px;text-shadow:none;margin-bottom:8px}
+.login-title span{color:#f0442e}
+.login-subtitle{font-size:13px;color:#6f7378;text-shadow:none;margin-bottom:34px}
+.form-group{margin-bottom:14px;text-align:left}
+.form-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.form-input{height:50px;padding:0 16px;border:1px solid #dddddd;border-radius:9px;background:#fff;font-size:13.5px}
+.form-input:focus{border-color:#f0442e;box-shadow:0 0 0 3px rgba(240,68,46,.12)}
+.input-icon{display:none}
+.btn-login{height:52px;border-radius:999px;background:#f0442e;box-shadow:0 10px 24px rgba(240,68,46,.28);font-size:14.5px;margin-top:22px}
+.btn-login:hover{background:#d93a26;box-shadow:0 12px 28px rgba(240,68,46,.34)}
+.login-footer{margin-top:22px}
+.login-footer p{color:#6f7378;text-shadow:none}
+.login-footer strong{color:#f0442e}
+@media(max-width:860px){
+  body{padding:12px;overflow:auto;background:linear-gradient(180deg,#0b1626 0%,#eef1f1 46%)}
+  .login-wrapper{grid-template-columns:1fr;min-height:0;border-radius:26px;padding:10px}
+  .visual-panel{min-height:230px;clip-path:none;border-radius:20px}
+  .login-card{padding:28px 14px 22px}
+  .login-title{font-size:30px}
+}
+</style>
 </head>
 <body>
 
-<!-- Layer 1: Gambar background (z-index: 0) -->
-<div class="bg-image" aria-hidden="true"></div>
-
-<!-- Layer 2: Overlay tipis (z-index: 1) -->
-<div class="bg-overlay" aria-hidden="true"></div>
-
-<!-- Layer 3: Card login (z-index: 10) -->
 <div class="login-wrapper">
+    <div class="visual-panel">
+        <div class="bg-image" aria-hidden="true"></div>
+        <div class="bg-overlay" aria-hidden="true"></div>
+        <div class="visual-top">
+            <span class="visual-brand">Kanwil Riau</span>
+            <span class="visual-pill">Pemasyarakatan</span>
+        </div>
+        <div class="visual-bottom">
+            <div class="visual-ava">S</div>
+            <div>
+                <strong>SIKAPAS.RIAU</strong>
+                <span>Sistem Informasi Kepegawaian</span>
+            </div>
+        </div>
+    </div>
     <div class="login-card">
 
         <!-- Logo -->
@@ -322,7 +383,7 @@ body {
         <?php endif; ?>
 
         <!-- Form -->
-        <form method="POST" autocomplete="off">
+        <form method="POST" autocomplete="off"><?= csrf_field() ?>
             <div class="form-group">
                 <label class="form-label" for="username">Username</label>
                 <div class="input-wrap">
@@ -363,12 +424,12 @@ body {
 
             <button type="submit" class="btn-login">Masuk ke Sistem</button>
         </form>
-    </div>
 
-    <!-- Tagline -->
-    <div class="login-footer">
-        <p><strong>Satu Sikap, Satu Data PAS Riau</strong><br>
-        Kanwil Direktorat Jenderal Pemasyarakatan Riau</p>
+        <!-- Tagline -->
+        <div class="login-footer">
+            <p><strong>Satu Sikap, Satu Data PAS Riau</strong><br>
+            Kanwil Direktorat Jenderal Pemasyarakatan Riau</p>
+        </div>
     </div>
 </div>
 

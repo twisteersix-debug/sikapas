@@ -1,7 +1,7 @@
 <?php
 require_once 'includes/config.php';
 requireLogin();
-if (!isAdmin()) { header('Location: dashboard.php'); exit; }
+if (!isAdmin()) { header('Location: index.php'); exit; }
  $user = currentUser();
  $db   = getDB();
 
