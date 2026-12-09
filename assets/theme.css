@@ -18,8 +18,11 @@ body{background:linear-gradient(180deg,var(--theme-bg),#f4fafd 220px) !important
 .main{gap:12px}
 
 /* ── Sidebar terang ── */
-.sidebar{background:#fff !important;border:1px solid var(--theme-border);border-radius:16px;box-shadow:0 2px 10px rgba(18,48,79,.05)}
-.sidebar::-webkit-scrollbar-thumb{background:var(--theme-border)}
+.sidebar{background:#fff !important;border:1px solid var(--theme-border);border-radius:16px;box-shadow:0 2px 10px rgba(18,48,79,.05);overflow-y:scroll !important;scrollbar-width:thin;scrollbar-color:var(--theme) var(--theme-pale)}
+.sidebar::-webkit-scrollbar{width:10px}
+.sidebar::-webkit-scrollbar-track{background:var(--theme-pale);border-radius:0 16px 16px 0}
+.sidebar::-webkit-scrollbar-thumb{background:var(--theme);border-radius:6px;border:2px solid var(--theme-pale)}
+.sidebar::-webkit-scrollbar-thumb:hover{background:var(--theme-dark)}
 .sidebar.collapsed{border:none;box-shadow:none}
 .sb-head{border-bottom:1px solid var(--theme-border) !important}
 .sb-logo-wrap,.sb-logo{background:var(--theme-pale) !important;border-radius:10px}
