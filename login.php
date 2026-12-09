@@ -107,15 +107,13 @@ body {
 }
 
 .login-card {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid transparent;
     border-radius: 24px;
     padding: 40px 36px 32px;
-    box-shadow:
-        0 25px 60px rgba(0, 0, 0, 0.30),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: none;
     text-align: center;
 }
 
@@ -144,14 +142,16 @@ body {
     color: #0f172a;
     letter-spacing: -0.3px;
     margin-bottom: 6px;
+    text-shadow: 0 1px 12px rgba(255,255,255,.85), 0 0 3px rgba(255,255,255,.9);
 }
 .login-title span {
     color: #1e40af;
 }
 .login-subtitle {
     font-size: 11.5px;
-    color: #64748b;
+    color: #334155;
     line-height: 1.55;
+    text-shadow: 0 1px 10px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.95);
     margin-bottom: 28px;
     max-width: 300px;
     margin-left: auto;
@@ -187,8 +187,9 @@ body {
 .form-label {
     display: block;
     font-size: 12px;
-    font-weight: 600;
-    color: #475569;
+    font-weight: 700;
+    color: #1e293b;
+    text-shadow: 0 1px 10px rgba(255,255,255,.9), 0 0 3px rgba(255,255,255,.95);
     margin-bottom: 6px;
     text-transform: uppercase;
     letter-spacing: 0.5px;
