@@ -99,3 +99,4 @@ a{color:var(--theme)}
   .color-dot{width:13px;height:13px}
   .user-info{display:none}
 }
+.nav-sub.open{max-height:640px !important}
