@@ -1,4 +1,9 @@
 <?php
+// Halaman aplikasi jangan di-cache browser (menu/data selalu terbaru)
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+    header('Pragma: no-cache');
+}
 // ============================================================
 //  SIPATEN — Konfigurasi Database & Session v2.0
 // ============================================================
